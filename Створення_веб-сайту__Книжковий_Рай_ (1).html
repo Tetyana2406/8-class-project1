@@ -1,0 +1,2849 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="canopy">
+  <title>Книжковий Рай — Інтерактивний HTML/CSS конструктор для 8 класу</title>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Literata:opsz,wght@7..72,500;7..72,600;7..72,700&family=Lora:wght@400;700&family=Nunito+Sans:wght@400;600;700&family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Canopy: Page and surfaces (earth strata) */
+      --background: #faf6ef;
+      --surface-container-low: #f0eae0;
+      --surface-container: #e8e0d2;
+      --surface-container-high: #ddd3c2;
+      --surface-card: #fffdf9;
+
+      /* Canopy: Ink */
+      --on-surface: #2a302b;
+      --on-surface-variant: #4a524b;
+
+      /* Canopy: Lines */
+      --outline: #737872;
+      --outline-variant: #cbc5b8;
+
+      /* Canopy: Accents */
+      --primary: #366948;
+      --primary-hover: #2b553a;
+      --on-primary: #ffffff;
+      --primary-container: #d8efe0;
+      --on-primary-container: #1f4d30;
+      --secondary: #5c635c;
+      --tertiary: #8f5822;
+      --tertiary-container: #f2d4a7;
+      --on-tertiary-container: #6e3f0c;
+      --error: #b83230;
+      --error-container: #fae3e2;
+      --on-error: #ffffff;
+
+      /* Semantic & Focus */
+      --positive: #366948;
+      --warning: #8f5822;
+      --focus: #366948;
+
+      /* Data series */
+      --data-1: #366948;
+      --data-2: #8f5822;
+      --data-3: #a85438;
+      --data-4: #4b6b78;
+      --data-context: #b5b0a3;
+
+      /* Canopy: Fonts */
+      --font-headline: 'Literata', Georgia, serif;
+      --font-body: 'Nunito Sans', system-ui, sans-serif;
+      --font-label: 'JetBrains Mono', monospace;
+
+      /* Textbook Preview Tokens ("Книжковий Рай") */
+      --pv-font-lora: 'Lora', Georgia, serif;
+      --pv-font-roboto: 'Roboto', Arial, sans-serif;
+      --pv-olive: #556b2f;
+      --pv-sage: #8fbc8f;
+      --pv-slate: #2f4f4f;
+      --pv-body-bg: #eaeaea;
+      --pv-section-bg: #f5f5f5;
+      --pv-ink: #333333;
+      --pv-muted: #666666;
+      --pv-white: #ffffff;
+      --pv-wire-border: #b8c2b4;
+      --pv-wire-bg: #f4f7f2;
+      --pv-code-bg: #222823;
+      --pv-code-ink: #e8efe9;
+      --pv-code-tag: #9fd8b0;
+      --pv-code-attr: #f2d4a7;
+      --pv-code-val: #c9e6ff;
+      --pv-code-comment: #93a396;
+      --pv-cover-prince: #2b4c7e;
+      --pv-cover-romeo: #8c2f39;
+      --pv-cover-quixote: #a65e2e;
+      --pv-cover-waffle: #3f6a58;
+
+      /* Type scale (Focused Tool) */
+      --display-size: clamp(1.5rem, 1.25rem + 1vw, 2rem);
+      --headline-size: clamp(1.1875rem, 1.05rem + 0.45vw, 1.375rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.15rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Shape */
+      --rounded-sm: 0.375rem;
+      --rounded: 0.625rem;
+      --rounded-lg: 1rem;
+      --rounded-full: 9999px;
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+
+      /* Motion & Effects */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+      --shadow-soft: 0 4px 20px rgb(42 48 43 / 0.06);
+      --shadow-soft-hover: 0 8px 28px rgb(42 48 43 / 0.09);
+      --border-soft: 1px solid rgb(203 197 184 / 0.65);
+      --focus-glow: 0 0 0 3px rgb(54 105 72 / 0.24);
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.55;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* App Shell */
+    .app-shell {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: var(--space-md) var(--space-lg) var(--space-xl);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    /* Header */
+    .app-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: var(--space-md);
+      padding-bottom: var(--space-sm);
+    }
+
+    .header-copy {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .kicker {
+      font-family: var(--font-body);
+      font-weight: 700;
+      font-size: var(--label-size);
+      color: var(--tertiary);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .app-title {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 600;
+      line-height: 1.15;
+      color: var(--on-surface);
+    }
+
+    .app-subtitle {
+      margin: 0;
+      color: var(--on-surface-variant);
+      max-width: 65ch;
+      font-size: var(--body-size);
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      border: 0;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      background-color: var(--primary);
+      color: var(--on-primary);
+    }
+
+    .btn-primary:hover {
+      background-color: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background-color: var(--surface-container);
+      color: var(--on-surface);
+    }
+
+    .btn-secondary:hover {
+      background-color: var(--surface-container-high);
+    }
+
+    .btn-ochre {
+      background-color: var(--tertiary-container);
+      color: var(--on-tertiary-container);
+    }
+
+    .btn-ochre:hover {
+      background-color: var(--surface-container-high);
+    }
+
+    .btn-sm {
+      min-height: 36px;
+      padding: var(--space-xs) var(--space-sm);
+      font-size: 0.875rem;
+    }
+
+    /* Almanac Step Strip (Canopy treatment) */
+    .step-strip {
+      background-color: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-sm) var(--space-md);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+
+    .step-nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .step-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded);
+      border: 0;
+      background-color: var(--surface-container);
+      color: var(--on-surface);
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out);
+    }
+
+    .step-pill:hover {
+      background-color: var(--surface-container-high);
+    }
+
+    .step-pill.is-active {
+      background-color: var(--primary);
+      color: var(--on-primary);
+    }
+
+    .step-pill.is-done:not(.is-active) {
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    .step-cell {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      width: 24px;
+      height: 24px;
+      border-radius: var(--rounded-sm);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background-color: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+
+    .step-pill.is-active .step-cell {
+      background-color: var(--on-primary);
+      color: var(--primary);
+    }
+
+    .step-pill.is-done:not(.is-active) .step-cell {
+      background-color: var(--primary);
+      color: var(--on-primary);
+    }
+
+    .progress-summary {
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+
+    .progress-bar-track {
+      width: 120px;
+      height: 8px;
+      border-radius: var(--rounded-full);
+      background-color: var(--surface-container-high);
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background-color: var(--primary);
+      border-radius: var(--rounded-full);
+      transition: width var(--dur-short) var(--ease-out);
+    }
+
+    /* Mobile View Switcher */
+    .mobile-tabs {
+      display: none;
+      background-color: var(--surface-container-low);
+      border-radius: var(--rounded);
+      padding: var(--space-xs);
+      gap: var(--space-xs);
+    }
+
+    .mobile-tab-btn {
+      flex: 1;
+      min-height: 44px;
+      border: 0;
+      border-radius: var(--rounded-sm);
+      background: transparent;
+      color: var(--on-surface-variant);
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+    }
+
+    .mobile-tab-btn.is-active {
+      background-color: var(--primary);
+      color: var(--on-primary);
+    }
+
+    /* Main Split Workspace */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .workspace-grid * {
+      min-width: 0;
+    }
+
+    /* Constructor Pane (Left) */
+    .builder-pane {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    .step-intro-card {
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .step-intro-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    .step-intro-title {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 600;
+    }
+
+    .step-tag-badge {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded-sm);
+      background-color: var(--surface-card);
+      color: var(--on-primary-container);
+      font-weight: 600;
+    }
+
+    .step-intro-desc {
+      margin: 0;
+      font-size: 0.9375rem;
+    }
+
+    /* Task Cards */
+    .task-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    .task-card {
+      background-color: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+      box-shadow: var(--shadow-soft);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    .task-card.is-complete {
+      box-shadow: var(--shadow-soft), inset 4px 0 0 var(--primary);
+    }
+
+    .task-card.has-error {
+      box-shadow: var(--shadow-soft), inset 4px 0 0 var(--error);
+    }
+
+    .task-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    .task-title-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .task-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--tertiary);
+      font-weight: 600;
+    }
+
+    .task-title {
+      margin: 0;
+      font-size: var(--subhead-size);
+      font-weight: 700;
+      color: var(--on-surface);
+    }
+
+    .task-status-badge {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded-full);
+      background-color: var(--surface-container-high);
+      color: var(--on-surface-variant);
+      white-space: nowrap;
+      font-weight: 600;
+    }
+
+    .task-status-badge.is-done {
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    .task-status-badge.is-warn {
+      background-color: var(--error-container);
+      color: var(--error);
+    }
+
+    /* Choice Chips */
+    .chip-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+
+    .choice-chip {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded);
+      border: 2px solid transparent;
+      background-color: var(--surface-card);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+
+    .choice-chip:hover {
+      background-color: var(--surface-container);
+    }
+
+    .choice-chip.is-selected {
+      border-color: var(--primary);
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+      font-weight: 600;
+    }
+
+    .choice-chip.is-wrong {
+      border-color: var(--error);
+      background-color: var(--error-container);
+      color: var(--error);
+    }
+
+    /* Color Swatches */
+    .swatch-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(130px, 100%), 1fr));
+      gap: var(--space-sm);
+    }
+
+    .swatch-btn {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+      border: 2px solid transparent;
+      background-color: var(--surface-card);
+      color: var(--on-surface);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      text-align: left;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+
+    .swatch-btn:hover {
+      background-color: var(--surface-container);
+    }
+
+    .swatch-btn.is-selected {
+      border-color: var(--primary);
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    .swatch-dot {
+      width: 24px;
+      height: 24px;
+      border-radius: var(--rounded-sm);
+      border: 1px solid var(--outline);
+      flex-shrink: 0;
+    }
+
+    .swatch-olive { background-color: var(--pv-olive); }
+    .swatch-sage { background-color: var(--pv-sage); }
+    .swatch-slate { background-color: var(--pv-slate); }
+    .swatch-gray { background-color: var(--pv-section-bg); }
+    .swatch-body { background-color: var(--pv-body-bg); }
+    .swatch-white { background-color: var(--pv-white); }
+
+    .swatch-meta {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.2;
+    }
+
+    .swatch-hex {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+    }
+
+    .swatch-name {
+      font-size: 0.75rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Field Inputs */
+    .field-stack {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .field-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    .field-label {
+      font-weight: 700;
+      font-size: 0.875rem;
+      color: var(--on-surface);
+    }
+
+    .field-input, .field-textarea {
+      width: 100%;
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      border: var(--border-soft);
+      background-color: var(--surface-card);
+      color: var(--on-surface);
+    }
+
+    .field-textarea {
+      min-height: 76px;
+      resize: vertical;
+      line-height: 1.45;
+    }
+
+    .quick-fill-btn {
+      min-height: 32px;
+      padding: 2px var(--space-sm);
+      border-radius: var(--rounded-sm);
+      border: 0;
+      background-color: var(--tertiary-container);
+      color: var(--on-tertiary-container);
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .quick-fill-btn:hover {
+      background-color: var(--surface-container-high);
+    }
+
+    /* Book Cards Builder Grid */
+    .book-builder-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-sm);
+    }
+
+    .book-toggle-card {
+      background-color: var(--surface-card);
+      border: 2px solid transparent;
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      cursor: pointer;
+      text-align: left;
+      min-height: 44px;
+    }
+
+    .book-toggle-card:hover {
+      background-color: var(--surface-container);
+    }
+
+    .book-toggle-card.is-selected {
+      border-color: var(--primary);
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    .book-toggle-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-xs);
+      font-weight: 700;
+    }
+
+    .book-toggle-meta {
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+    }
+
+    .book-toggle-price {
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--tertiary);
+    }
+
+    /* Hint Drawer inside Task */
+    .task-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    .hint-box {
+      background-color: var(--tertiary-container);
+      color: var(--on-tertiary-container);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      font-size: 0.875rem;
+      line-height: 1.5;
+      display: none;
+    }
+
+    .hint-box.is-open {
+      display: block;
+    }
+
+    .feedback-inline {
+      font-size: 0.875rem;
+      font-weight: 600;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      display: none;
+    }
+
+    .feedback-inline.is-open {
+      display: block;
+    }
+
+    .feedback-inline.is-ok {
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    .feedback-inline.is-err {
+      background-color: var(--error-container);
+      color: var(--error);
+    }
+
+    /* Step Actions & Code Block */
+    .step-actions-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      background-color: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+    }
+
+    .step-actions-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+
+    .code-panel {
+      background-color: var(--pv-code-bg);
+      color: var(--pv-code-ink);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      overflow: hidden;
+    }
+
+    .code-panel-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      border-bottom: 1px solid var(--outline);
+      padding-bottom: var(--space-sm);
+    }
+
+    .code-tabs {
+      display: flex;
+      gap: var(--space-xs);
+    }
+
+    .code-tab-btn {
+      min-height: 36px;
+      padding: var(--space-xs) var(--space-sm);
+      border: 0;
+      border-radius: var(--rounded-sm);
+      background-color: transparent;
+      color: var(--pv-code-comment);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .code-tab-btn.is-active {
+      background-color: var(--primary);
+      color: var(--on-primary);
+    }
+
+    .code-pre {
+      margin: 0;
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+      line-height: 1.55;
+      overflow-x: auto;
+      white-space: pre;
+      max-height: 280px;
+    }
+
+    .tok-tag { color: var(--pv-code-tag); }
+    .tok-attr { color: var(--pv-code-attr); }
+    .tok-val { color: var(--pv-code-val); }
+    .tok-com { color: var(--pv-code-comment); }
+
+    /* Preview Pane (Right) */
+    .preview-pane {
+      position: sticky;
+      top: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    .browser-frame {
+      background-color: var(--pv-body-bg);
+      border-radius: var(--rounded-lg);
+      border: var(--border-soft);
+      box-shadow: var(--shadow-soft-hover);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .browser-chrome {
+      background-color: var(--surface-container-low);
+      border-bottom: var(--border-soft);
+      padding: var(--space-sm) var(--space-md);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    .browser-dots {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .browser-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: var(--rounded-full);
+      background-color: var(--outline-variant);
+    }
+
+    .browser-dot.is-green { background-color: var(--primary); }
+    .browser-dot.is-ochre { background-color: var(--tertiary); }
+
+    .browser-address {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      background-color: var(--surface-card);
+      color: var(--on-surface-variant);
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded-full);
+      border: var(--border-soft);
+      flex: 1;
+      text-align: center;
+      min-width: 160px;
+    }
+
+    .preview-controls {
+      display: flex;
+      gap: var(--space-xs);
+    }
+
+    .preview-viewport {
+      max-height: 78vh;
+      overflow-y: auto;
+      background-color: var(--pv-body-bg);
+      transition: max-width var(--dur-short) var(--ease-out);
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    .preview-viewport.is-mobile-sim {
+      max-width: 390px;
+      border-left: 8px solid var(--on-surface);
+      border-right: 8px solid var(--on-surface);
+    }
+
+    /* Live Preview Website ("Книжковий Рай" exact textbook styles) */
+    .pv-site {
+      font-family: var(--pv-font-roboto);
+      color: var(--pv-ink);
+      background-color: var(--pv-body-bg);
+      font-size: 16px;
+      line-height: 1.5;
+    }
+
+    .pv-section-slot {
+      position: relative;
+      cursor: pointer;
+      transition: outline var(--dur-micro) var(--ease-out);
+    }
+
+    .pv-section-slot:hover {
+      outline: 2px dashed var(--tertiary);
+      outline-offset: -3px;
+    }
+
+    .pv-section-slot.is-focused-step {
+      outline: 3px solid var(--tertiary);
+      outline-offset: -3px;
+    }
+
+    .pv-wireframe {
+      padding: 40px 24px;
+      background-color: var(--pv-wire-bg);
+      border-bottom: 2px dashed var(--pv-wire-border);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      color: var(--on-surface-variant);
+    }
+
+    .pv-wireframe-badge {
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      background-color: var(--surface-container);
+      color: var(--on-surface);
+      padding: 2px 10px;
+      border-radius: var(--rounded-full);
+      font-weight: 600;
+    }
+
+    /* Preview Section 1: .section-main */
+    .pv-main {
+      padding: 40px 24px 96px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .pv-main.bg-olive { background-color: var(--pv-olive); color: var(--pv-white); }
+    .pv-main.bg-sage { background-color: var(--pv-sage); color: var(--pv-ink); }
+    .pv-main.bg-slate { background-color: var(--pv-slate); color: var(--pv-white); }
+    .pv-main.bg-gray { background-color: var(--pv-section-bg); color: var(--pv-ink); }
+    .pv-main.bg-default { background-color: var(--pv-wire-bg); color: var(--pv-ink); }
+
+    .pv-main-logo {
+      width: 140px;
+      height: auto;
+    }
+
+    .pv-main-title {
+      margin-top: 32px;
+      margin-bottom: 16px;
+      font-size: clamp(2rem, 1.5rem + 2vw, 3.25rem);
+      font-weight: 700;
+      line-height: 1.15;
+    }
+
+    .pv-main-title.font-lora { font-family: var(--pv-font-lora); }
+    .pv-main-title.font-roboto { font-family: var(--pv-font-roboto); }
+
+    .pv-main-subtitle {
+      margin-top: 0;
+      margin-bottom: 32px;
+      font-size: 1.375rem;
+      font-weight: 400;
+    }
+
+    .pv-main-button {
+      border: 0;
+      padding: 12px 30px;
+      font-weight: 700;
+      text-transform: uppercase;
+      cursor: pointer;
+      color: var(--pv-white);
+      min-height: 44px;
+    }
+
+    .pv-main-button.btn-sage { background-color: var(--pv-sage); }
+    .pv-main-button.btn-olive { background-color: var(--pv-olive); }
+    .pv-main-button.btn-slate { background-color: var(--pv-slate); }
+    .pv-main-button.radius-25 { border-radius: 25px; }
+    .pv-main-button.radius-0 { border-radius: 4px; }
+
+    /* Preview Section 2: .second-section */
+    .pv-second {
+      padding: 64px 28px;
+      background-color: var(--pv-white);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-around;
+      gap: 28px;
+    }
+
+    .pv-second-img {
+      width: min(100%, 340px);
+      height: auto;
+      display: block;
+    }
+
+    .pv-second-img.has-olive-frame {
+      border: 5px solid var(--pv-olive);
+      border-radius: 20px;
+    }
+
+    .pv-second-img.has-no-frame {
+      border: 1px solid var(--outline-variant);
+      border-radius: 4px;
+    }
+
+    .pv-second-info {
+      max-width: 460px;
+      flex: 1 1 260px;
+    }
+
+    .pv-section-subtitle {
+      margin: 0 0 10px 0;
+      font-size: 1rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--pv-sage);
+    }
+
+    .pv-section-title {
+      margin: 0 0 24px 0;
+      font-size: 1.85rem;
+      font-weight: 700;
+      font-family: var(--pv-font-lora);
+      color: var(--pv-olive);
+    }
+
+    .pv-section-title.is-default-ink {
+      color: var(--pv-ink);
+    }
+
+    .pv-second-text {
+      margin: 0 0 24px 0;
+      color: var(--pv-muted);
+      font-size: 1.05rem;
+    }
+
+    .pv-second-name {
+      margin: 0;
+      color: var(--pv-olive);
+      font-weight: 600;
+    }
+
+    .pv-second-name2 {
+      color: var(--pv-sage);
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    /* Preview Section 3: .third-section */
+    .pv-third {
+      padding: 64px 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .pv-third.bg-section-gray { background-color: var(--pv-section-bg); }
+    .pv-third.bg-white { background-color: var(--pv-white); }
+
+    .pv-books {
+      margin-top: 28px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      gap: 20px;
+      width: 100%;
+    }
+
+    .pv-books.is-wrap {
+      flex-wrap: wrap;
+    }
+
+    .pv-books.is-nowrap {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      justify-content: flex-start;
+    }
+
+    .pv-book {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 175px;
+      padding: 12px;
+      background-color: var(--pv-white);
+      border-radius: 12px;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .pv-book-img {
+      height: 170px;
+      width: 120px;
+    }
+
+    .pv-book-title {
+      margin: 12px 0 4px 0;
+      font-size: 1.125rem;
+      font-weight: 700;
+      color: var(--pv-olive);
+    }
+
+    .pv-book-title.is-plain {
+      color: var(--pv-ink);
+    }
+
+    .pv-book-author {
+      margin: 2px 0;
+      font-size: 0.875rem;
+      color: var(--pv-muted);
+    }
+
+    .pv-book-price {
+      margin: 4px 0 0 0;
+      font-size: 1.125rem;
+      font-weight: 700;
+      color: var(--pv-sage);
+    }
+
+    .pv-book-price.is-plain {
+      color: var(--pv-ink);
+    }
+
+    /* Preview Section 4: .footer */
+    .pv-footer {
+      padding: 64px 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .pv-footer.bg-slate { background-color: var(--pv-slate); color: var(--pv-white); }
+    .pv-footer.bg-olive { background-color: var(--pv-olive); color: var(--pv-white); }
+    .pv-footer.bg-gray { background-color: var(--pv-section-bg); color: var(--pv-ink); }
+
+    .pv-footer-title {
+      color: inherit;
+    }
+
+    .pv-footer-text {
+      max-width: 540px;
+      margin: 0 0 20px 0;
+      font-size: 1.05rem;
+      color: var(--pv-sage);
+    }
+
+    .pv-footer.bg-gray .pv-footer-text {
+      color: var(--pv-muted);
+    }
+
+    .pv-footer-text-main {
+      color: var(--pv-white);
+    }
+
+    .pv-footer.bg-gray .pv-footer-text-main {
+      color: var(--pv-ink);
+    }
+
+    .pv-footer-form {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: min(100%, 360px);
+    }
+
+    .pv-form-title {
+      margin: 16px 0 6px 0;
+      font-weight: 700;
+      text-transform: uppercase;
+      font-size: 0.875rem;
+      color: inherit;
+    }
+
+    .pv-form-input {
+      width: 100%;
+      height: 42px;
+      padding: 0 12px;
+      background-color: transparent;
+      color: inherit;
+      border: 1px solid currentColor;
+      border-radius: 8px;
+      margin-bottom: 6px;
+    }
+
+    .pv-footer-button {
+      margin-top: 24px;
+      padding: 10px 24px;
+      min-height: 44px;
+      background-color: var(--pv-sage);
+      color: var(--pv-white);
+      font-weight: 700;
+      border: 0;
+      border-radius: 25px;
+      cursor: pointer;
+    }
+
+    .pv-form-toast {
+      margin-top: 16px;
+      padding: 10px 16px;
+      border-radius: 8px;
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+      font-weight: 600;
+      font-size: 0.9rem;
+      display: none;
+    }
+
+    .pv-form-toast.is-open {
+      display: block;
+    }
+
+    /* Full Export Code Drawer */
+    .export-section {
+      background-color: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+      display: none;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    .export-section.is-open {
+      display: flex;
+    }
+
+    .export-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    .export-title {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+    }
+
+    /* Responsive Layout */
+    @media (max-width: 960px) {
+      .mobile-tabs {
+        display: flex;
+      }
+
+      .workspace-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .preview-pane {
+        position: static;
+      }
+
+      .workspace-grid[data-mobile-view="builder"] .preview-pane {
+        display: none;
+      }
+
+      .workspace-grid[data-mobile-view="preview"] .builder-pane {
+        display: none;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .app-shell {
+        padding: var(--space-sm) var(--space-sm) var(--space-lg);
+      }
+
+      .task-card, .step-intro-card {
+        padding: var(--space-md);
+      }
+
+      .step-pill {
+        flex: 1 1 calc(50% - var(--space-sm));
+        justify-content: flex-start;
+      }
+
+      .pv-second {
+        padding: 40px 16px;
+      }
+
+      .pv-main {
+        padding: 32px 16px 64px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="header-copy">
+        <span class="kicker">Інформатика 8 клас · Проєкт 1 (Тріщук)</span>
+        <h1 class="app-title">HTML/CSS конструктор: «Книжковий Рай»</h1>
+        <p class="app-subtitle">Збери односторінковий сайт бібліотеки крок за кроком: обирай правильні HTML-теги, налаштовуй текст і палітру кольорів, та одразу перевіряй результат у вікні браузера.</p>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="btn btn-secondary" id="btn-toggle-export" onclick="toggleExportPanel()">Повний код сайту</button>
+        <button type="button" class="btn btn-primary" onclick="downloadSiteHtml()">Завантажити index.html</button>
+        <button type="button" class="btn btn-ochre" id="btn-reset-all" onclick="handleResetClick(this)">Скинути прогрес</button>
+      </div>
+    </header>
+
+    <!-- 4-Step Almanac Strip -->
+    <nav class="step-strip" aria-label="Етапи створення сайту">
+      <div class="step-nav" id="step-nav">
+        <button type="button" class="step-pill is-active" data-step="1" onclick="goToStep(1)">
+          <span class="step-cell">1</span>
+          <span>Головна (main)</span>
+        </button>
+        <button type="button" class="step-pill" data-step="2" onclick="goToStep(2)">
+          <span class="step-cell">2</span>
+          <span>Про бібліотеку</span>
+        </button>
+        <button type="button" class="step-pill" data-step="3" onclick="goToStep(3)">
+          <span class="step-cell">3</span>
+          <span>Колекція книг</span>
+        </button>
+        <button type="button" class="step-pill" data-step="4" onclick="goToStep(4)">
+          <span class="step-cell">4</span>
+          <span>Футер і форма</span>
+        </button>
+      </div>
+      <div class="progress-summary">
+        <span id="progress-text">Виконано: 0 / 16 завдань</span>
+        <div class="progress-bar-track" aria-hidden="true">
+          <div class="progress-bar-fill" id="progress-fill" style="width: 0%;"></div>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Full Assembled Code Panel (toggleable) -->
+    <section class="export-section" id="export-section" aria-label="Повний зібраний код проєкту">
+      <div class="export-header">
+        <div>
+          <h2 class="export-title">Твій зібраний сайт (index.html + CSS)</h2>
+          <p class="app-subtitle">Тут об’єднано всі 4 секції, які ти зараз сконструював. Можеш скопіювати код або завантажити готовий файл.</p>
+        </div>
+        <div class="step-actions-group">
+          <button type="button" class="btn btn-primary btn-sm" id="btn-copy-full" onclick="copyFullCode()">Копіювати код</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="toggleExportPanel()">Сховати</button>
+        </div>
+      </div>
+      <div class="code-panel">
+        <pre class="code-pre" id="full-code-pre"></pre>
+      </div>
+    </section>
+
+    <!-- Mobile Switcher -->
+    <div class="mobile-tabs" role="tablist" aria-label="Перемикач режиму перегляду">
+      <button type="button" class="mobile-tab-btn is-active" id="tab-builder" role="tab" aria-selected="true" onclick="setMobileView('builder')">Конструктор (Код)</button>
+      <button type="button" class="mobile-tab-btn" id="tab-preview" role="tab" aria-selected="false" onclick="setMobileView('preview')">Результат (Сайт)</button>
+    </div>
+
+    <!-- Split Workspace -->
+    <main class="workspace-grid" id="workspace-grid" data-mobile-view="builder">
+      <!-- Left: Interactive Constructor -->
+      <section class="builder-pane" id="builder-pane" aria-label="Зона конструювання"></section>
+
+      <!-- Right: Live Preview -->
+      <aside class="preview-pane" aria-label="Миттєвий результат сайту">
+        <div class="browser-frame">
+          <div class="browser-chrome">
+            <div class="browser-dots" aria-hidden="true">
+              <span class="browser-dot is-ochre"></span>
+              <span class="browser-dot is-green"></span>
+              <span class="browser-dot"></span>
+            </div>
+            <div class="browser-address">book-heaven / index.html (натисни секцію, щоб перейти до її кроку)</div>
+            <div class="preview-controls">
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-vp-desktop" onclick="setPreviewDevice('desktop')">Десктоп</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-vp-mobile" onclick="setPreviewDevice('mobile')">Смартфон</button>
+            </div>
+          </div>
+          <div class="preview-viewport" id="preview-viewport">
+            <div class="pv-site" id="pv-site"></div>
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <api-shim></api-shim>
+  <script>
+    const BOOKS_CATALOG = [
+      {
+        id: `prince`,
+        title: `Маленький принц`,
+        author: `Антуан де Сент Екзюпері`,
+        price: `150 грн`,
+        coverClass: `var(--pv-cover-prince)`,
+        badge: `Казка-притча`
+      },
+      {
+        id: `romeo`,
+        title: `Ромео і Джульєтта`,
+        author: `Вільям Шекспір`,
+        price: `180 грн`,
+        coverClass: `var(--pv-cover-romeo)`,
+        badge: `Класика`
+      },
+      {
+        id: `quixote`,
+        title: `Дон Кіхот`,
+        author: `Мігель де Сервантес`,
+        price: `220 грн`,
+        coverClass: `var(--pv-cover-quixote)`,
+        badge: `Роман`
+      },
+      {
+        id: `waffle`,
+        title: `Вафельне серце`,
+        author: `Марія Парр`,
+        price: `195 грн`,
+        coverClass: `var(--pv-cover-waffle)`,
+        badge: `Для підлітків`
+      }
+    ];
+
+    const DEFAULT_STATE = {
+      currentStep: 1,
+      mobileView: `builder`,
+      previewDevice: `desktop`,
+      codeTab: `html`,
+      checkedSteps: { 1: false, 2: false, 3: false, 4: false },
+      hintsOpen: {},
+      step1: {
+        containerTag: ``,
+        hasLogo: false,
+        titleTag: ``,
+        titleText: ``,
+        subtitleText: ``,
+        buttonText: ``,
+        bgColor: ``,
+        titleFont: ``,
+        btnColor: ``,
+        btnRounded: false
+      },
+      step2: {
+        containerTag: ``,
+        hasLibraryImg: false,
+        subtitleText: ``,
+        titleText: ``,
+        descText: ``,
+        founderTag: ``,
+        founderName: ``,
+        imgFrame: false,
+        titleStyled: false
+      },
+      step3: {
+        containerTag: ``,
+        subtitleText: ``,
+        titleText: ``,
+        selectedBooks: [],
+        wrapMode: ``,
+        sectionBg: ``,
+        bookTextStyled: false
+      },
+      step4: {
+        containerTag: ``,
+        subtitleText: ``,
+        titleText: ``,
+        inviteText: ``,
+        phoneText: ``,
+        inputNameType: ``,
+        inputEmailType: ``,
+        inputPhoneType: ``,
+        btnText: ``,
+        footerBg: ``
+      }
+    };
+
+    let appState = JSON.parse(JSON.stringify(DEFAULT_STATE));
+
+    function deepMergeDefaults(saved) {
+      const merged = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      if (!saved || typeof saved !== `object`) return merged;
+      if (typeof saved.currentStep === `number` && saved.currentStep >= 1 && saved.currentStep <= 4) {
+        merged.currentStep = saved.currentStep;
+      }
+      if (saved.mobileView === `builder` || saved.mobileView === `preview`) {
+        merged.mobileView = saved.mobileView;
+      }
+      if (saved.previewDevice === `desktop` || saved.previewDevice === `mobile`) {
+        merged.previewDevice = saved.previewDevice;
+      }
+      if (saved.codeTab === `html` || saved.codeTab === `css`) {
+        merged.codeTab = saved.codeTab;
+      }
+      if (saved.checkedSteps && typeof saved.checkedSteps === `object`) {
+        Object.assign(merged.checkedSteps, saved.checkedSteps);
+      }
+      if (saved.hintsOpen && typeof saved.hintsOpen === `object`) {
+        Object.assign(merged.hintsOpen, saved.hintsOpen);
+      }
+      if (saved.step1 && typeof saved.step1 === `object`) Object.assign(merged.step1, saved.step1);
+      if (saved.step2 && typeof saved.step2 === `object`) Object.assign(merged.step2, saved.step2);
+      if (saved.step3 && typeof saved.step3 === `object`) {
+        Object.assign(merged.step3, saved.step3);
+        if (!Array.isArray(merged.step3.selectedBooks)) merged.step3.selectedBooks = [];
+      }
+      if (saved.step4 && typeof saved.step4 === `object`) Object.assign(merged.step4, saved.step4);
+      return merged;
+    }
+
+    async function persistState() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+          await window.notebookAppApi.setAppState(appState);
+        }
+      } catch (e) {
+        // Ignore transient storage errors in preview
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str || ``)
+        .replace(/&/g, `&amp;`)
+        .replace(/</g, `&lt;`)
+        .replace(/>/g, `&gt;`)
+        .replace(/"/g, `&quot;`);
+    }
+
+    function normalizeText(str) {
+      return String(str || ``).trim().toLowerCase().replace(/\s+/g, ` `);
+    }
+
+    /* Validation helpers for the 16 tasks (4 per step) */
+    function getTaskStatus() {
+      const s1 = appState.step1;
+      const s2 = appState.step2;
+      const s3 = appState.step3;
+      const s4 = appState.step4;
+
+      return {
+        s1_t1: s1.containerTag === `main` && s1.hasLogo === true,
+        s1_t2: s1.titleTag === `h1` && normalizeText(s1.titleText) === `книжковий рай` && normalizeText(s1.subtitleText).includes(`відкрий для себе`),
+        s1_t3: normalizeText(s1.buttonText) === `дізнатися більше`,
+        s1_t4: s1.bgColor === `#556b2f` && s1.titleFont === `lora` && s1.btnColor === `#8fbc8f` && s1.btnRounded === true,
+
+        s2_t1: s2.containerTag === `section` && s2.hasLibraryImg === true,
+        s2_t2: normalizeText(s2.subtitleText).includes(`ласкаво просимо`) && normalizeText(s2.titleText) === `про нашу бібліотеку` && normalizeText(s2.descText).length >= 25,
+        s2_t3: s2.founderTag === `span` && normalizeText(s2.founderName) === `іван іваненко`,
+        s2_t4: s2.imgFrame === true && s2.titleStyled === true,
+
+        s3_t1: s3.containerTag === `section` && normalizeText(s3.subtitleText) === `рекомендовані книги` && normalizeText(s3.titleText) === `наша колекція`,
+        s3_t2: s3.selectedBooks.length === 4,
+        s3_t3: s3.wrapMode === `wrap`,
+        s3_t4: s3.sectionBg === `#f5f5f5` && s3.bookTextStyled === true,
+
+        s4_t1: s4.containerTag === `footer` && normalizeText(s4.subtitleText) === `книжковий рай` && normalizeText(s4.titleText).includes(`приєднуйтесь`),
+        s4_t2: normalizeText(s4.inviteText).includes(`підпишіться`) && normalizeText(s4.phoneText).includes(`123-456-789`),
+        s4_t3: s4.inputNameType === `text` && s4.inputEmailType === `email` && s4.inputPhoneType === `tel` && normalizeText(s4.btnText) === `підписатися`,
+        s4_t4: s4.footerBg === `#2f4f4f`
+      };
+    }
+
+    function getStepCompletion(stepNum) {
+      const status = getTaskStatus();
+      const keys = [
+        `s${stepNum}_t1`,
+        `s${stepNum}_t2`,
+        `s${stepNum}_t3`,
+        `s${stepNum}_t4`
+      ];
+      let done = 0;
+      keys.forEach(function (k) {
+        if (status[k]) done++;
+      });
+      return { done: done, total: 4, allDone: done === 4 };
+    }
+
+    function updateHeaderProgress() {
+      const status = getTaskStatus();
+      const totalTasks = 16;
+      let doneCount = 0;
+      Object.keys(status).forEach(function (k) {
+        if (status[k]) doneCount++;
+      });
+
+      const progressText = document.getElementById(`progress-text`);
+      if (progressText) {
+        progressText.textContent = `Виконано: ${doneCount} / ${totalTasks} завдань`;
+      }
+      const progressFill = document.getElementById(`progress-fill`);
+      if (progressFill) {
+        progressFill.style.width = `${Math.round((doneCount / totalTasks) * 100)}%`;
+      }
+
+      const pills = document.querySelectorAll(`.step-pill`);
+      pills.forEach(function (pill) {
+        const stepNum = Number(pill.getAttribute(`data-step`));
+        const comp = getStepCompletion(stepNum);
+        pill.classList.toggle(`is-active`, stepNum === appState.currentStep);
+        pill.classList.toggle(`is-done`, comp.allDone);
+      });
+    }
+
+    /* Navigation & View controls */
+    function goToStep(stepNum) {
+      appState.currentStep = stepNum;
+      renderAll();
+      persistState();
+    }
+
+    function goToStepFromPreview(event, stepNum) {
+      if (event && event.target) {
+        const tag = event.target.tagName;
+        if (tag === `INPUT` || tag === `BUTTON` || tag === `LABEL` || event.target.closest(`form`)) {
+          if (appState.currentStep === stepNum) return;
+        }
+      }
+      if (appState.currentStep === stepNum) return;
+      goToStep(stepNum);
+    }
+
+    function setMobileView(view) {
+      appState.mobileView = view;
+      const grid = document.getElementById(`workspace-grid`);
+      if (grid) grid.setAttribute(`data-mobile-view`, view);
+      const tabB = document.getElementById(`tab-builder`);
+      const tabP = document.getElementById(`tab-preview`);
+      if (tabB) {
+        tabB.classList.toggle(`is-active`, view === `builder`);
+        tabB.setAttribute(`aria-selected`, view === `builder` ? `true` : `false`);
+      }
+      if (tabP) {
+        tabP.classList.toggle(`is-active`, view === `preview`);
+        tabP.setAttribute(`aria-selected`, view === `preview` ? `true` : `false`);
+      }
+      persistState();
+    }
+
+    function setPreviewDevice(device) {
+      appState.previewDevice = device;
+      const vp = document.getElementById(`preview-viewport`);
+      if (vp) vp.classList.toggle(`is-mobile-sim`, device === `mobile`);
+      const btnD = document.getElementById(`btn-vp-desktop`);
+      const btnM = document.getElementById(`btn-vp-mobile`);
+      if (btnD) {
+        btnD.classList.toggle(`btn-primary`, device === `desktop`);
+        btnD.classList.toggle(`btn-secondary`, device !== `desktop`);
+      }
+      if (btnM) {
+        btnM.classList.toggle(`btn-primary`, device === `mobile`);
+        btnM.classList.toggle(`btn-secondary`, device !== `mobile`);
+      }
+      persistState();
+    }
+
+    function setCodeTab(tab) {
+      appState.codeTab = tab;
+      renderBuilderPane();
+      persistState();
+    }
+
+    function toggleHint(hintKey) {
+      appState.hintsOpen[hintKey] = !appState.hintsOpen[hintKey];
+      const box = document.getElementById(`hint-${hintKey}`);
+      if (box) box.classList.toggle(`is-open`, !!appState.hintsOpen[hintKey]);
+      persistState();
+    }
+
+    /* State Mutators */
+    function setStepField(stepKey, field, value) {
+      if (!appState[stepKey]) return;
+      appState[stepKey][field] = value;
+      appState.checkedSteps[Number(stepKey.replace(`step`, ``))] = false;
+      renderAll();
+      persistState();
+    }
+
+    function updateStepInput(stepKey, field, value) {
+      if (!appState[stepKey]) return;
+      appState[stepKey][field] = value;
+      renderPreview();
+      renderStepCodeOnly();
+      updateHeaderProgress();
+      persistState();
+    }
+
+    function toggleBookSelection(bookId) {
+      const list = appState.step3.selectedBooks;
+      const idx = list.indexOf(bookId);
+      if (idx === -1) {
+        list.push(bookId);
+      } else {
+        list.splice(idx, 1);
+      }
+      renderAll();
+      persistState();
+    }
+
+    function selectAllBooks() {
+      appState.step3.selectedBooks = BOOKS_CATALOG.map(function (b) { return b.id; });
+      renderAll();
+      persistState();
+    }
+
+    function checkCurrentStep(stepNum) {
+      appState.checkedSteps[stepNum] = true;
+      renderAll();
+      persistState();
+    }
+
+    function autofillStep(stepNum) {
+      if (stepNum === 1) {
+        appState.step1 = {
+          containerTag: `main`,
+          hasLogo: true,
+          titleTag: `h1`,
+          titleText: `Книжковий Рай`,
+          subtitleText: `Відкрий для себе наступну чудову книгу`,
+          buttonText: `Дізнатися більше`,
+          bgColor: `#556b2f`,
+          titleFont: `lora`,
+          btnColor: `#8fbc8f`,
+          btnRounded: true
+        };
+      } else if (stepNum === 2) {
+        appState.step2 = {
+          containerTag: `section`,
+          hasLibraryImg: true,
+          subtitleText: `ЛАСКАВО ПРОСИМО ДО КНИЖКОВОГО РАЮ`,
+          titleText: `Про нашу бібліотеку`,
+          descText: `Ласкаво просимо до нашої бібліотеки, де ви знайдете широкий вибір книг для будь-якого віку та вподобань. Приходьте та насолоджуйтеся читанням у затишній атмосфері.`,
+          founderTag: `span`,
+          founderName: `ІВАН ІВАНЕНКО`,
+          imgFrame: true,
+          titleStyled: true
+        };
+      } else if (stepNum === 3) {
+        appState.step3 = {
+          containerTag: `section`,
+          subtitleText: `РЕКОМЕНДОВАНІ КНИГИ`,
+          titleText: `Наша колекція`,
+          selectedBooks: [`prince`, `romeo`, `quixote`, `waffle`],
+          wrapMode: `wrap`,
+          sectionBg: `#f5f5f5`,
+          bookTextStyled: true
+        };
+      } else if (stepNum === 4) {
+        appState.step4 = {
+          containerTag: `footer`,
+          subtitleText: `КНИЖКОВИЙ РАЙ`,
+          titleText: `Приєднуйтесь до нашої спільноти`,
+          inviteText: `Підпишіться на нашу розсилку, щоб отримувати останні новини про новинки, ексклюзивні пропозиції та багато іншого.`,
+          phoneText: `Для запитів, будь ласка, зв’яжіться з нами за номером (+380) 123-456-789`,
+          inputNameType: `text`,
+          inputEmailType: `email`,
+          inputPhoneType: `tel`,
+          btnText: `Підписатися`,
+          footerBg: `#2f4f4f`
+        };
+      }
+      appState.checkedSteps[stepNum] = true;
+      renderAll();
+      persistState();
+    }
+
+    function handleResetClick(btn) {
+      if (btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.textContent = `Натисни ще раз для скидання`;
+        setTimeout(function () {
+          if (btn.dataset.armed === `true`) {
+            btn.dataset.armed = `false`;
+            btn.textContent = `Скинути прогрес`;
+          }
+        }, 4000);
+        return;
+      }
+      btn.dataset.armed = `false`;
+      btn.textContent = `Скинути прогрес`;
+      appState = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      renderAll();
+      persistState();
+    }
+
+    /* SVG Art Generators for Live Preview */
+    function getLogoSvg() {
+      return `<svg class="pv-main-logo" viewBox="0 0 180 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M90 32C70 20 40 20 20 28V96C40 88 70 88 90 100C110 88 140 88 160 96V28C140 20 110 20 90 32Z" fill="#fffdf9" stroke="#2a302b" stroke-width="4" stroke-linejoin="round"/>
+        <path d="M90 32V100" stroke="#2a302b" stroke-width="4"/>
+        <path d="M36 44C50 40 66 41 76 47M36 60C50 56 66 57 76 63M36 76C50 72 66 73 76 79" stroke="#8fbc8f" stroke-width="3.5" stroke-linecap="round"/>
+        <path d="M144 44C130 40 114 41 104 47M144 60C130 56 114 57 104 63M144 76C130 72 114 73 104 79" stroke="#556b2f" stroke-width="3.5" stroke-linecap="round"/>
+        <circle cx="90" cy="18" r="7" fill="#f2d4a7" stroke="#2a302b" stroke-width="2.5"/>
+      </svg>`;
+    }
+
+    function getLibrarySvg() {
+      return `<svg class="pv-second-img ${appState.step2.imgFrame ? `has-olive-frame` : `has-no-frame`}" viewBox="0 0 420 280" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <rect width="420" height="280" fill="#f0eae0"/>
+        <rect x="24" y="24" width="168" height="210" rx="6" fill="#d6c7ae" stroke="#556b2f" stroke-width="3"/>
+        <line x1="24" y1="88" x2="192" y2="88" stroke="#556b2f" stroke-width="4"/>
+        <line x1="24" y1="154" x2="192" y2="154" stroke="#556b2f" stroke-width="4"/>
+        <rect x="38" y="42" width="16" height="44" rx="2" fill="#556b2f"/>
+        <rect x="58" y="48" width="14" height="38" rx="2" fill="#8fbc8f"/>
+        <rect x="76" y="38" width="18" height="48" rx="2" fill="#8f5822"/>
+        <rect x="98" y="46" width="15" height="40" rx="2" fill="#2f4f4f"/>
+        <rect x="118" y="40" width="20" height="46" rx="2" fill="#a85438"/>
+        <rect x="42" y="106" width="18" height="46" rx="2" fill="#2f4f4f"/>
+        <rect x="65" y="112" width="14" height="40" rx="2" fill="#8f5822"/>
+        <rect x="84" y="102" width="16" height="50" rx="2" fill="#556b2f"/>
+        <rect x="108" y="110" width="22" height="42" rx="2" fill="#8fbc8f"/>
+        <rect x="136" y="104" width="16" height="48" rx="2" fill="#4b6b78"/>
+        <rect x="40" y="172" width="20" height="58" rx="2" fill="#8f5822"/>
+        <rect x="64" y="180" width="16" height="50" rx="2" fill="#556b2f"/>
+        <rect x="85" y="170" width="18" height="60" rx="2" fill="#2f4f4f"/>
+        <rect x="220" y="36" width="168" height="122" rx="10" fill="#d8efe0" stroke="#556b2f" stroke-width="3"/>
+        <circle cx="344" cy="72" r="22" fill="#f2d4a7"/>
+        <path d="M220 128C255 106 290 112 325 126C350 136 370 124 388 118V158H220V128Z" fill="#8fbc8f"/>
+        <rect x="234" y="184" width="136" height="14" rx="7" fill="#8f5822"/>
+        <rect x="252" y="198" width="12" height="48" fill="#556b2f"/>
+        <rect x="340" y="198" width="12" height="48" fill="#556b2f"/>
+        <path d="M276 164H324L316 184H284L276 164Z" fill="#2f4f4f"/>
+        <ellipse cx="300" cy="158" rx="18" ry="6" fill="#556b2f"/>
+      </svg>`;
+    }
+
+    function getBookCoverSvg(book) {
+      let motif = `<circle cx="60" cy="84" r="22" fill="#f2d4a7"/>`;
+      if (book.id === `prince`) {
+        motif = `<circle cx="60" cy="78" r="20" fill="#f2d4a7"/><path d="M40 108C52 98 68 98 80 108" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/><circle cx="88" cy="46" r="4" fill="#f2d4a7"/><circle cx="32" cy="52" r="3" fill="#f2d4a7"/>`;
+      } else if (book.id === `romeo`) {
+        motif = `<path d="M60 98C60 98 36 82 36 66C36 56 44 50 52 50C57 50 60 54 60 54C60 54 63 50 68 50C76 50 84 56 84 66C84 82 60 98 60 98Z" fill="#f2d4a7"/>`;
+      } else if (book.id === `quixote`) {
+        motif = `<line x1="60" y1="54" x2="60" y2="112" stroke="#f2d4a7" stroke-width="4"/><line x1="36" y1="56" x2="84" y2="96" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round"/><line x1="84" y1="56" x2="36" y2="96" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round"/>`;
+      } else if (book.id === `waffle`) {
+        motif = `<rect x="38" y="58" width="44" height="44" rx="8" fill="#f2d4a7"/><line x1="38" y1="73" x2="82" y2="73" stroke="#8f5822" stroke-width="2.5"/><line x1="38" y1="88" x2="82" y2="88" stroke="#8f5822" stroke-width="2.5"/><line x1="53" y1="58" x2="53" y2="102" stroke="#8f5822" stroke-width="2.5"/><line x1="67" y1="58" x2="67" y2="102" stroke="#8f5822" stroke-width="2.5"/>`;
+      }
+      return `<svg class="pv-book-img" viewBox="0 0 120 170" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <rect x="10" y="8" width="102" height="154" rx="8" fill="${book.coverClass}"/>
+        <rect x="10" y="8" width="14" height="154" rx="3" fill="#1e2420" fill-opacity="0.28"/>
+        <rect x="30" y="24" width="70" height="18" rx="4" fill="#ffffff" fill-opacity="0.2"/>
+        ${motif}
+        <rect x="34" y="130" width="62" height="6" rx="3" fill="#ffffff" fill-opacity="0.55"/>
+        <rect x="42" y="142" width="46" height="5" rx="2.5" fill="#ffffff" fill-opacity="0.35"/>
+      </svg>`;
+    }
+
+    /* Code Generation for HTML & CSS Inspector */
+    function getStepHtmlCode(stepNum) {
+      if (stepNum === 1) {
+        const s1 = appState.step1;
+        const tag = s1.containerTag || `???`;
+        const tTag = s1.titleTag || `???`;
+        return `&lt;<span class="tok-tag">${tag}</span> <span class="tok-attr">class</span>=<span class="tok-val">"section-main"</span>&gt;
+  ${s1.hasLogo ? `&lt;<span class="tok-tag">img</span> <span class="tok-attr">class</span>=<span class="tok-val">"section-main-logo"</span> <span class="tok-attr">src</span>=<span class="tok-val">"logo.png"</span> <span class="tok-attr">alt</span>=<span class="tok-val">"логотип"</span>&gt;` : `<span class="tok-com">&lt;!-- Додай логотип .section-main-logo --&gt;</span>`}
+  &lt;<span class="tok-tag">${tTag}</span> <span class="tok-attr">class</span>=<span class="tok-val">"section-main-title"</span>&gt;${escapeHtml(s1.titleText || `...`)}&lt;/<span class="tok-tag">${tTag}</span>&gt;
+  &lt;<span class="tok-tag">h2</span> <span class="tok-attr">class</span>=<span class="tok-val">"section-main-subtitle"</span>&gt;${escapeHtml(s1.subtitleText || `...`)}&lt;/<span class="tok-tag">h2</span>&gt;
+  &lt;<span class="tok-tag">button</span> <span class="tok-attr">class</span>=<span class="tok-val">"section-main-button"</span> <span class="tok-attr">type</span>=<span class="tok-val">"button"</span>&gt;${escapeHtml(s1.buttonText || `...`)}&lt;/<span class="tok-tag">button</span>&gt;
+&lt;/<span class="tok-tag">${tag}</span>&gt;`;
+      }
+      if (stepNum === 2) {
+        const s2 = appState.step2;
+        const tag = s2.containerTag || `???`;
+        const fTag = s2.founderTag || `???`;
+        return `&lt;<span class="tok-tag">${tag}</span> <span class="tok-attr">class</span>=<span class="tok-val">"second-section"</span>&gt;
+  ${s2.hasLibraryImg ? `&lt;<span class="tok-tag">img</span> <span class="tok-attr">class</span>=<span class="tok-val">"second-section-img"</span> <span class="tok-attr">src</span>=<span class="tok-val">"library.jpg"</span> <span class="tok-attr">alt</span>=<span class="tok-val">"бібліотека"</span>&gt;` : `<span class="tok-com">&lt;!-- Додай зображення бібліотеки --&gt;</span>`}
+  &lt;<span class="tok-tag">div</span> <span class="tok-attr">class</span>=<span class="tok-val">"second-section-info"</span>&gt;
+    &lt;<span class="tok-tag">h3</span> <span class="tok-attr">class</span>=<span class="tok-val">"section-subtitle"</span>&gt;${escapeHtml(s2.subtitleText || `...`)}&lt;/<span class="tok-tag">h3</span>&gt;
+    &lt;<span class="tok-tag">h3</span> <span class="tok-attr">class</span>=<span class="tok-val">"section-title"</span>&gt;${escapeHtml(s2.titleText || `...`)}&lt;/<span class="tok-tag">h3</span>&gt;
+    &lt;<span class="tok-tag">p</span> <span class="tok-attr">class</span>=<span class="tok-val">"second-section-text"</span>&gt;${escapeHtml(s2.descText || `...`)}&lt;/<span class="tok-tag">p</span>&gt;
+    &lt;<span class="tok-tag">p</span> <span class="tok-attr">class</span>=<span class="tok-val">"second-section-name"</span>&gt;&lt;<span class="tok-tag">${fTag}</span> <span class="tok-attr">class</span>=<span class="tok-val">"second-section-name2"</span>&gt;${escapeHtml(s2.founderName || `...`)}&lt;/<span class="tok-tag">${fTag}</span>&gt; - Засновник Книжкового Раю&lt;/<span class="tok-tag">p</span>&gt;
+  &lt;/<span class="tok-tag">div</span>&gt;
+&lt;/<span class="tok-tag">${tag}</span>&gt;`;
+      }
+      if (stepNum === 3) {
+        const s3 = appState.step3;
+        const tag = s3.containerTag || `???`;
+        const chosen = BOOKS_CATALOG.filter(function (b) { return s3.selectedBooks.indexOf(b.id) !== -1; });
+        const booksCode = chosen.length
+          ? chosen.map(function (b, idx) {
+              return `    &lt;<span class="tok-tag">div</span> <span class="tok-attr">class</span>=<span class="tok-val">"third-section-book"</span>&gt;
+      &lt;<span class="tok-tag">img</span> <span class="tok-attr">src</span>=<span class="tok-val">"book${idx + 1}.png"</span> <span class="tok-attr">class</span>=<span class="tok-val">"book-img"</span> <span class="tok-attr">alt</span>=<span class="tok-val">"${escapeHtml(b.title)}"</span>&gt;
+      &lt;<span class="tok-tag">h4</span> <span class="tok-attr">class</span>=<span class="tok-val">"book-title"</span>&gt;${escapeHtml(b.title)}&lt;/<span class="tok-tag">h4</span>&gt;
+      &lt;<span class="tok-tag">p</span> <span class="tok-attr">class</span>=<span class="tok-val">"book-author"</span>&gt;${escapeHtml(b.author)}&lt;/<span class="tok-tag">p</span>&gt;
+      &lt;<span class="tok-tag">p</span> <span class="tok-attr">class</span>=<span class="tok-val">"book-price"</span>&gt;${escapeHtml(b.price)}&lt;/<span class="tok-tag">p</span>&gt;
+    &lt;/<span class="tok-tag">div</span>&gt;`;
+            }).join(`\n`)
+          : `    <span class="tok-com">&lt;!-- Обери книги для каталогу --&gt;</span>`;
+        return `&lt;<span class="tok-tag">${tag}</span> <span class="tok-attr">class</span>=<span class="tok-val">"third-section"</span>&gt;
+  &lt;<span class="tok-tag">h3</span> <span class="tok-attr">class</span>=<span class="tok-val">"section-subtitle"</span>&gt;${escapeHtml(s3.subtitleText || `...`)}&lt;/<span class="tok-tag">h3</span>&gt;
+  &lt;<span class="tok-tag">h3</span> <span class="tok-attr">class</span>=<span class="tok-val">"section-title"</span>&gt;${escapeHtml(s3.titleText || `...`)}&lt;/<span class="tok-tag">h3</span>&gt;
+  &lt;<span class="tok-tag">div</span> <span class="tok-attr">class</span>=<span class="tok-val">"third-section-books"</span>&gt;
+${booksCode}
+  &lt;/<span class="tok-tag">div</span>&gt;
+&lt;/<span class="tok-tag">${tag}</span>&gt;`;
+      }
+      const s4 = appState.step4;
+      const tag = s4.containerTag || `???`;
+      return `&lt;<span class="tok-tag">${tag}</span> <span class="tok-attr">class</span>=<span class="tok-val">"footer"</span>&gt;
+  &lt;<span class="tok-tag">h3</span> <span class="tok-attr">class</span>=<span class="tok-val">"section-subtitle"</span>&gt;${escapeHtml(s4.subtitleText || `...`)}&lt;/<span class="tok-tag">h3</span>&gt;
+  &lt;<span class="tok-tag">h3</span> <span class="tok-attr">class</span>=<span class="tok-val">"section-title footer-title"</span>&gt;${escapeHtml(s4.titleText || `...`)}&lt;/<span class="tok-tag">h3</span>&gt;
+  &lt;<span class="tok-tag">p</span> <span class="tok-attr">class</span>=<span class="tok-val">"footer-text"</span>&gt;&lt;<span class="tok-tag">span</span> <span class="tok-attr">class</span>=<span class="tok-val">"footer-text-main"</span>&gt;${escapeHtml(s4.inviteText || `...`)}&lt;/<span class="tok-tag">span</span>&gt;&lt;<span class="tok-tag">br</span>&gt;${escapeHtml(s4.phoneText || `...`)}&lt;/<span class="tok-tag">p</span>&gt;
+  &lt;<span class="tok-tag">form</span> <span class="tok-attr">class</span>=<span class="tok-val">"footer-form"</span>&gt;
+    &lt;<span class="tok-tag">p</span> <span class="tok-attr">class</span>=<span class="tok-val">"form-title"</span>&gt;Ім’я&lt;/<span class="tok-tag">p</span>&gt;
+    &lt;<span class="tok-tag">input</span> <span class="tok-attr">type</span>=<span class="tok-val">"${s4.inputNameType || `???`}"</span> <span class="tok-attr">class</span>=<span class="tok-val">"form-input"</span>&gt;
+    &lt;<span class="tok-tag">p</span> <span class="tok-attr">class</span>=<span class="tok-val">"form-title"</span>&gt;Електронна пошта&lt;/<span class="tok-tag">p</span>&gt;
+    &lt;<span class="tok-tag">input</span> <span class="tok-attr">type</span>=<span class="tok-val">"${s4.inputEmailType || `???`}"</span> <span class="tok-attr">class</span>=<span class="tok-val">"form-input"</span>&gt;
+    &lt;<span class="tok-tag">p</span> <span class="tok-attr">class</span>=<span class="tok-val">"form-title"</span>&gt;Телефон&lt;/<span class="tok-tag">p</span>&gt;
+    &lt;<span class="tok-tag">input</span> <span class="tok-attr">type</span>=<span class="tok-val">"${s4.inputPhoneType || `???`}"</span> <span class="tok-attr">class</span>=<span class="tok-val">"form-input"</span>&gt;
+    &lt;<span class="tok-tag">button</span> <span class="tok-attr">class</span>=<span class="tok-val">"footer-button"</span>&gt;${escapeHtml(s4.btnText || `...`)}&lt;/<span class="tok-tag">button</span>&gt;
+  &lt;/<span class="tok-tag">form</span>&gt;
+&lt;/<span class="tok-tag">${tag}</span>&gt;`;
+    }
+
+    function getStepCssCode(stepNum) {
+      if (stepNum === 1) {
+        const s1 = appState.step1;
+        return `<span class="tok-tag">.section-main</span> {
+  <span class="tok-attr">background-color</span>: <span class="tok-val">${s1.bgColor || `???`}</span>;
+  <span class="tok-attr">padding-top</span>: <span class="tok-val">40px</span>;
+  <span class="tok-attr">padding-bottom</span>: <span class="tok-val">120px</span>;
+  <span class="tok-attr">display</span>: <span class="tok-val">flex</span>; <span class="tok-attr">flex-direction</span>: <span class="tok-val">column</span>; <span class="tok-attr">align-items</span>: <span class="tok-val">center</span>;
+}
+<span class="tok-tag">.section-main-title</span> {
+  <span class="tok-attr">font-family</span>: <span class="tok-val">${s1.titleFont === `lora` ? `'Lora', serif` : (s1.titleFont === `roboto` ? `'Roboto', sans-serif` : `???`)}</span>;
+  <span class="tok-attr">font-size</span>: <span class="tok-val">55px</span>; <span class="tok-attr">color</span>: <span class="tok-val">#fff</span>; <span class="tok-attr">font-weight</span>: <span class="tok-val">700</span>;
+}
+<span class="tok-tag">.section-main-button</span> {
+  <span class="tok-attr">background-color</span>: <span class="tok-val">${s1.btnColor || `???`}</span>;
+  <span class="tok-attr">border-radius</span>: <span class="tok-val">${s1.btnRounded ? `25px` : `0px`}</span>;
+  <span class="tok-attr">color</span>: <span class="tok-val">#fff</span>; <span class="tok-attr">padding</span>: <span class="tok-val">12px 30px</span>; <span class="tok-attr">cursor</span>: <span class="tok-val">pointer</span>;
+}`;
+      }
+      if (stepNum === 2) {
+        const s2 = appState.step2;
+        return `<span class="tok-tag">.second-section</span> {
+  <span class="tok-attr">display</span>: <span class="tok-val">flex</span>; <span class="tok-attr">justify-content</span>: <span class="tok-val">space-around</span>; <span class="tok-attr">align-items</span>: <span class="tok-val">center</span>;
+  <span class="tok-attr">padding</span>: <span class="tok-val">100px 0</span>;
+}
+<span class="tok-tag">.second-section-img</span> {
+  <span class="tok-attr">width</span>: <span class="tok-val">500px</span>;
+  <span class="tok-attr">border</span>: <span class="tok-val">${s2.imgFrame ? `5px solid #556b2f` : `none`}</span>;
+  <span class="tok-attr">border-radius</span>: <span class="tok-val">${s2.imgFrame ? `20px` : `0px`}</span>;
+}
+<span class="tok-tag">.section-title</span> { <span class="tok-attr">color</span>: <span class="tok-val">${s2.titleStyled ? `#556b2f` : `#333`}</span>; <span class="tok-attr">font-size</span>: <span class="tok-val">32px</span>; }
+<span class="tok-tag">.second-section-name2</span> { <span class="tok-attr">color</span>: <span class="tok-val">${s2.titleStyled ? `#8fbc8f` : `#333`}</span>; <span class="tok-attr">font-weight</span>: <span class="tok-val">700</span>; }`;
+      }
+      if (stepNum === 3) {
+        const s3 = appState.step3;
+        return `<span class="tok-tag">.third-section</span> {
+  <span class="tok-attr">background-color</span>: <span class="tok-val">${s3.sectionBg || `???`}</span>;
+  <span class="tok-attr">padding</span>: <span class="tok-val">100px 0</span>; <span class="tok-attr">display</span>: <span class="tok-val">flex</span>; <span class="tok-attr">flex-direction</span>: <span class="tok-val">column</span>; <span class="tok-attr">align-items</span>: <span class="tok-val">center</span>;
+}
+<span class="tok-tag">.third-section-books</span> {
+  <span class="tok-attr">display</span>: <span class="tok-val">flex</span>; <span class="tok-attr">justify-content</span>: <span class="tok-val">center</span>;
+  <span class="tok-attr">flex-wrap</span>: <span class="tok-val">${s3.wrapMode || `???`}</span>;
+}
+<span class="tok-tag">.book-title</span> { <span class="tok-attr">color</span>: <span class="tok-val">${s3.bookTextStyled ? `#556b2f` : `#333`}</span>; <span class="tok-attr">font-size</span>: <span class="tok-val">22px</span>; }
+<span class="tok-tag">.book-price</span> { <span class="tok-attr">color</span>: <span class="tok-val">${s3.bookTextStyled ? `#8fbc8f` : `#333`}</span>; <span class="tok-attr">font-size</span>: <span class="tok-val">20px</span>; <span class="tok-attr">font-weight</span>: <span class="tok-val">700</span>; }`;
+      }
+      const s4 = appState.step4;
+      return `<span class="tok-tag">.footer</span> {
+  <span class="tok-attr">background-color</span>: <span class="tok-val">${s4.footerBg || `???`}</span>;
+  <span class="tok-attr">padding</span>: <span class="tok-val">100px 0</span>; <span class="tok-attr">display</span>: <span class="tok-val">flex</span>; <span class="tok-attr">flex-direction</span>: <span class="tok-val">column</span>; <span class="tok-attr">align-items</span>: <span class="tok-val">center</span>;
+}
+<span class="tok-tag">.footer-title</span> { <span class="tok-attr">color</span>: <span class="tok-val">#fff</span>; }
+<span class="tok-tag">.footer-text</span> { <span class="tok-attr">color</span>: <span class="tok-val">#8fbc8f</span>; <span class="tok-attr">width</span>: <span class="tok-val">600px</span>; <span class="tok-attr">text-align</span>: <span class="tok-val">center</span>; }
+<span class="tok-tag">.footer-button</span> { <span class="tok-attr">background-color</span>: <span class="tok-val">#8fbc8f</span>; <span class="tok-attr">color</span>: <span class="tok-val">#fff</span>; <span class="tok-attr">border-radius</span>: <span class="tok-val">25px</span>; }`;
+    }
+
+    function generateFullPlainHtml() {
+      const s1 = appState.step1;
+      const s2 = appState.step2;
+      const s3 = appState.step3;
+      const s4 = appState.step4;
+      const chosenBooks = BOOKS_CATALOG.filter(function (b) { return s3.selectedBooks.indexOf(b.id) !== -1; });
+      const booksMarkup = chosenBooks.map(function (b, idx) {
+        return `      <div class="third-section-book">
+        <img src="img/book${idx + 1}.png" alt="${escapeHtml(b.title)}" class="book-img">
+        <h4 class="book-title">${escapeHtml(b.title)}</h4>
+        <p class="book-author">${escapeHtml(b.author)}</p>
+        <p class="book-price">${escapeHtml(b.price)}</p>
+      </div>`;
+      }).join(`\n`);
+
+      return `<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Книжковий Рай</title>
+  <style>
+    body { margin: 0; font-family: 'Roboto', sans-serif; color: #333; background-color: #eaeaea; font-size: 16px; }
+    .section-main { background-color: ${s1.bgColor || `#556b2f`}; padding-top: 40px; padding-bottom: 120px; display: flex; flex-direction: column; align-items: center; text-align: center; }
+    .section-main-logo { width: 160px; }
+    .section-main-title { margin-top: 40px; margin-bottom: 20px; color: #fff; font-family: ${s1.titleFont === `roboto` ? `'Roboto', sans-serif` : `'Lora', serif`}; font-size: 55px; font-weight: 700; }
+    .section-main-subtitle { margin-bottom: 40px; color: #fff; font-size: 22px; }
+    .section-main-button { background-color: ${s1.btnColor || `#8fbc8f`}; border: none; border-radius: ${s1.btnRounded ? `25px` : `4px`}; color: #fff; font-weight: 700; text-transform: uppercase; padding: 12px 30px; cursor: pointer; }
+    .second-section { display: flex; justify-content: space-around; align-items: center; padding: 100px 20px; flex-wrap: wrap; }
+    .second-section-img { width: 500px; max-width: 100%; border: ${s2.imgFrame ? `5px solid #556b2f` : `none`}; border-radius: ${s2.imgFrame ? `20px` : `0`}; }
+    .second-section-info { margin-left: 30px; max-width: 600px; }
+    .section-subtitle { margin: 0 0 10px 0; color: #8fbc8f; font-size: 18px; font-weight: 700; text-transform: uppercase; }
+    .section-title { margin: 0 0 40px 0; color: ${s2.titleStyled ? `#556b2f` : `#333`}; font-size: 32px; font-weight: 700; text-transform: capitalize; }
+    .second-section-text { margin: 30px 0; color: #666; font-size: 18px; }
+    .second-section-name { color: #556b2f; text-transform: capitalize; }
+    .second-section-name2 { color: #8fbc8f; font-weight: 700; text-transform: uppercase; }
+    .third-section { display: flex; flex-direction: column; align-items: center; background-color: ${s3.sectionBg || `#f5f5f5`}; padding: 100px 20px; }
+    .third-section-books { display: flex; justify-content: center; align-items: center; margin-top: 50px; flex-wrap: ${s3.wrapMode || `wrap`}; }
+    .third-section-book { display: flex; flex-direction: column; align-items: center; margin: 10px 20px; }
+    .book-img { height: 200px; }
+    .book-title { margin: 10px 0 5px 0; color: ${s3.bookTextStyled ? `#556b2f` : `#333`}; font-size: 22px; font-weight: 700; }
+    .book-author { margin: 2px 0; color: #666; }
+    .book-price { margin: 0; color: ${s3.bookTextStyled ? `#8fbc8f` : `#333`}; font-size: 20px; font-weight: 700; }
+    .footer { display: flex; flex-direction: column; align-items: center; background-color: ${s4.footerBg || `#2f4f4f`}; padding: 100px 20px; }
+    .footer-title { color: #fff; }
+    .footer-text { max-width: 600px; text-align: center; margin: 0 0 20px 0; color: #8fbc8f; font-size: 20px; }
+    .footer-text-main { color: #fff; }
+    .footer-form { display: flex; flex-direction: column; align-items: center; }
+    .form-title { margin: 20px 0 10px 0; text-align: center; color: #fff; font-weight: 700; text-transform: uppercase; }
+    .form-input { width: 400px; max-width: 90vw; height: 40px; margin-bottom: 10px; padding: 0 10px; background-color: #2f4f4f; color: #fff; border: 1px solid #fff; border-radius: 8px; }
+    .footer-button { margin-top: 30px; padding: 10px 20px; background-color: #8fbc8f; color: #fff; font-weight: 700; border: none; border-radius: 25px; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <${s1.containerTag || `main`} class="section-main">
+    <img class="section-main-logo" src="img/logo.png" alt="логотип">
+    <${s1.titleTag || `h1`} class="section-main-title">${escapeHtml(s1.titleText || `Книжковий Рай`)}</${s1.titleTag || `h1`}>
+    <h2 class="section-main-subtitle">${escapeHtml(s1.subtitleText || `Відкрий для себе наступну чудову книгу`)}</h2>
+    <button class="section-main-button" type="button">${escapeHtml(s1.buttonText || `Дізнатися більше`)}</button>
+  </${s1.containerTag || `main`}>
+
+  <${s2.containerTag || `section`} class="second-section">
+    <img src="img/library.jpg" alt="бібліотека" class="second-section-img">
+    <div class="second-section-info">
+      <h3 class="section-subtitle">${escapeHtml(s2.subtitleText || `ЛАСКАВО ПРОСИМО ДО КНИЖКОВОГО РАЮ`)}</h3>
+      <h3 class="section-title">${escapeHtml(s2.titleText || `Про нашу бібліотеку`)}</h3>
+      <p class="second-section-text">${escapeHtml(s2.descText || `Ласкаво просимо до нашої бібліотеки, де ви знайдете широкий вибір книг для будь-якого віку та вподобань.`)}</p>
+      <p class="second-section-name"><${s2.founderTag || `span`} class="second-section-name2">${escapeHtml(s2.founderName || `ІВАН ІВАНЕНКО`)}</${s2.founderTag || `span`}> - Засновник Книжкового Раю</p>
+    </div>
+  </${s2.containerTag || `section`}>
+
+  <${s3.containerTag || `section`} class="third-section">
+    <h3 class="section-subtitle">${escapeHtml(s3.subtitleText || `РЕКОМЕНДОВАНІ КНИГИ`)}</h3>
+    <h3 class="section-title">${escapeHtml(s3.titleText || `Наша колекція`)}</h3>
+    <div class="third-section-books">
+${booksMarkup}
+    </div>
+  </${s3.containerTag || `section`}>
+
+  <${s4.containerTag || `footer`} class="footer">
+    <h3 class="section-subtitle">${escapeHtml(s4.subtitleText || `КНИЖКОВИЙ РАЙ`)}</h3>
+    <h3 class="section-title footer-title">${escapeHtml(s4.titleText || `Приєднуйтесь до нашої спільноти`)}</h3>
+    <p class="footer-text"><span class="footer-text-main">${escapeHtml(s4.inviteText || `Підпишіться на нашу розсилку.`)}</span><br>${escapeHtml(s4.phoneText || `(+380) 123-456-789`)}</p>
+    <form class="footer-form">
+      <p class="form-title">Ім'я</p>
+      <input type="${s4.inputNameType || `text`}" class="form-input">
+      <p class="form-title">Електронна пошта</p>
+      <input type="${s4.inputEmailType || `email`}" class="form-input">
+      <p class="form-title">Телефон</p>
+      <input type="${s4.inputPhoneType || `tel`}" class="form-input">
+      <button class="footer-button" type="submit">${escapeHtml(s4.btnText || `Підписатися`)}</button>
+    </form>
+  </${s4.containerTag || `footer`}>
+</body>
+</html>`;
+    }
+
+    function toggleExportPanel() {
+      const panel = document.getElementById(`export-section`);
+      if (!panel) return;
+      const isOpen = panel.classList.toggle(`is-open`);
+      if (isOpen) {
+        const pre = document.getElementById(`full-code-pre`);
+        if (pre) pre.textContent = generateFullPlainHtml();
+      }
+    }
+
+    function copyFullCode() {
+      const code = generateFullPlainHtml();
+      const btn = document.getElementById(`btn-copy-full`);
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code).then(function () {
+          if (btn) {
+            btn.textContent = `Скопійовано!`;
+            setTimeout(function () { btn.textContent = `Копіювати код`; }, 2000);
+          }
+        });
+      }
+    }
+
+    function downloadSiteHtml() {
+      const code = generateFullPlainHtml();
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+        window.notebookAppApi.triggerFileDownload({
+          content: code,
+          contentType: `text/plain`,
+          encoding: `UTF-8`,
+          filename: `index.html`
+        });
+      }
+    }
+
+    function renderStepCodeOnly() {
+      const pre = document.getElementById(`step-code-pre`);
+      if (pre) {
+        pre.innerHTML = appState.codeTab === `html`
+          ? getStepHtmlCode(appState.currentStep)
+          : getStepCssCode(appState.currentStep);
+      }
+      const fullPre = document.getElementById(`full-code-pre`);
+      const exportPanel = document.getElementById(`export-section`);
+      if (fullPre && exportPanel && exportPanel.classList.contains(`is-open`)) {
+        fullPre.textContent = generateFullPlainHtml();
+      }
+    }
+
+    /* Builder UI Helpers */
+    function renderTaskCard(opts) {
+      const isDone = opts.isDone;
+      const isChecked = appState.checkedSteps[appState.currentStep];
+      const hasError = isChecked && !isDone;
+      const hintOpen = !!appState.hintsOpen[opts.id];
+
+      let badgeHtml = `<span class="task-status-badge">Очікує</span>`;
+      if (isDone) {
+        badgeHtml = `<span class="task-status-badge is-done">Виконано</span>`;
+      } else if (hasError) {
+        badgeHtml = `<span class="task-status-badge is-warn">Потребує уваги</span>`;
+      }
+
+      return `<article class="task-card ${isDone ? `is-complete` : ``} ${hasError ? `has-error` : ``}">
+        <div class="task-header">
+          <div class="task-title-group">
+            <span class="task-label">${opts.kicker}</span>
+            <h3 class="task-title">${opts.title}</h3>
+          </div>
+          ${badgeHtml}
+        </div>
+        ${opts.body}
+        <div class="task-footer">
+          <button type="button" class="btn btn-secondary btn-sm" onclick="toggleHint('${opts.id}')">
+            ${hintOpen ? `Сховати підказку` : `Підказка`}
+          </button>
+          ${opts.extraAction || ``}
+        </div>
+        <div class="hint-box ${hintOpen ? `is-open` : ``}" id="hint-${opts.id}">
+          ${opts.hint}
+        </div>
+        ${hasError ? `<div class="feedback-inline is-open is-err">${opts.errorMsg}</div>` : ``}
+      </article>`;
+    }
+
+    function renderBuilderPane() {
+      const container = document.getElementById(`builder-pane`);
+      if (!container) return;
+
+      const step = appState.currentStep;
+      const status = getTaskStatus();
+      const checked = appState.checkedSteps[step];
+      const comp = getStepCompletion(step);
+
+      let introHtml = ``;
+      let tasksHtml = ``;
+
+      if (step === 1) {
+        const s1 = appState.step1;
+        introHtml = `<div class="step-intro-card">
+          <div class="step-intro-top">
+            <h2 class="step-intro-title">Крок 1. Головний блок сайту</h2>
+            <span class="step-tag-badge">&lt;main class="section-main"&gt;</span>
+          </div>
+          <p class="step-intro-desc">Перше враження від «Книжкового Раю»: логотип-книга, великий заголовок, підзаголовок і яскрава кнопка дії.</p>
+        </div>`;
+
+        tasksHtml += renderTaskCard({
+          id: `s1_t1`,
+          kicker: `Завдання 1.1 · HTML-контейнер і логотип`,
+          title: `Обери головний тег блоку та додай логотип`,
+          isDone: status.s1_t1,
+          errorMsg: `Обери тег &lt;main&gt; та натисни «Додати логотип книги».`,
+          hint: `За підручником головний блок сторінки огортається семантичним тегом <code>&lt;main class="section-main"&gt;</code>, а всередину ставиться зображення логотипу <code>&lt;img class="section-main-logo"&gt;</code> шириною 160px.`,
+          body: `<div class="field-stack">
+            <div class="chip-group">
+              <button type="button" class="choice-chip ${s1.containerTag === `main` ? `is-selected` : ``}" onclick="setStepField('step1', 'containerTag', 'main')">&lt;main class="section-main"&gt;</button>
+              <button type="button" class="choice-chip ${s1.containerTag === `div` ? `is-wrong` : ``}" onclick="setStepField('step1', 'containerTag', 'div')">&lt;div&gt; (звичайний блок)</button>
+              <button type="button" class="choice-chip ${s1.containerTag === `footer` ? `is-wrong` : ``}" onclick="setStepField('step1', 'containerTag', 'footer')">&lt;footer&gt; (підвал)</button>
+            </div>
+            <div class="chip-group">
+              <button type="button" class="choice-chip ${s1.hasLogo ? `is-selected` : ``}" onclick="setStepField('step1', 'hasLogo', ${!s1.hasLogo})">
+                ${s1.hasLogo ? `Логотип книги додано` : `+ Додати логотип (section-main-logo)`}
+              </button>
+            </div>
+          </div>`
+        });
+
+        tasksHtml += renderTaskCard({
+          id: `s1_t2`,
+          kicker: `Завдання 1.2 · Заголовки (h1, h2)`,
+          title: `Обери тег головного заголовка та впиши текст`,
+          isDone: status.s1_t2,
+          errorMsg: `Обери тег &lt;h1&gt;, введи «Книжковий Рай» та підзаголовок «Відкрий для себе наступну чудову книгу».`,
+          hint: `Найважливіший заголовок на сторінці позначається тегом <code>&lt;h1&gt;</code>. Текст зі зразка: <strong>Книжковий Рай</strong> і підзаголовок <code>&lt;h2&gt;</code>: <strong>Відкрий для себе наступну чудову книгу</strong>.`,
+          body: `<div class="field-stack">
+            <div class="chip-group">
+              <button type="button" class="choice-chip ${s1.titleTag === `h1` ? `is-selected` : ``}" onclick="setStepField('step1', 'titleTag', 'h1')">&lt;h1&gt; (головний заголовок)</button>
+              <button type="button" class="choice-chip ${s1.titleTag === `h4` ? `is-wrong` : ``}" onclick="setStepField('step1', 'titleTag', 'h4')">&lt;h4&gt; (дрібний)</button>
+              <button type="button" class="choice-chip ${s1.titleTag === `p` ? `is-wrong` : ``}" onclick="setStepField('step1', 'titleTag', 'p')">&lt;p&gt; (абзац)</button>
+            </div>
+            <div class="field-group">
+              <div class="field-label-row">
+                <label class="field-label" for="inp-s1-title">Заголовок (section-main-title)</label>
+                <button type="button" class="quick-fill-btn" onclick="setStepField('step1', 'titleText', 'Книжковий Рай')">Зразок</button>
+              </div>
+              <input id="inp-s1-title" class="field-input" type="text" value="${escapeHtml(s1.titleText)}" oninput="updateStepInput('step1', 'titleText', this.value)" placeholder="Напр.: Книжковий Рай">
+            </div>
+            <div class="field-group">
+              <div class="field-label-row">
+                <label class="field-label" for="inp-s1-sub">Підзаголовок (section-main-subtitle)</label>
+                <button type="button" class="quick-fill-btn" onclick="setStepField('step1', 'subtitleText', 'Відкрий для себе наступну чудову книгу')">Зразок</button>
+              </div>
+              <input id="inp-s1-sub" class="field-input" type="text" value="${escapeHtml(s1.subtitleText)}" oninput="updateStepInput('step1', 'subtitleText', this.value)" placeholder="Напр.: Відкрий для себе наступну чудову книгу">
+            </div>
+          </div>`
+        });
+
+        tasksHtml += renderTaskCard({
+          id: `s1_t3`,
+          kicker: `Завдання 1.3 · Кнопка дії`,
+          title: `Налаштуй текст кнопки (.section-main-button)`,
+          isDone: status.s1_t3,
+          errorMsg: `Введи або обери текст кнопки «Дізнатися більше».`,
+          hint: `У блоці <code>main</code> розташована кнопка <code>&lt;button class="section-main-button" type="button"&gt;Дізнатися більше&lt;/button&gt;</code>.`,
+          body: `<div class="field-group">
+            <div class="field-label-row">
+              <label class="field-label" for="inp-s1-btn">Текст кнопки</label>
+              <button type="button" class="quick-fill-btn" onclick="setStepField('step1', 'buttonText', 'Дізнатися більше')">Зразок</button>
+            </div>
+            <input id="inp-s1-btn" class="field-input" type="text" value="${escapeHtml(s1.buttonText)}" oninput="updateStepInput('step1', 'buttonText', this.value)" placeholder="Напр.: Дізнатися більше">
+          </div>`
+        });
+
+        tasksHtml += renderTaskCard({
+          id: `s1_t4`,
+          kicker: `Завдання 1.4 · CSS-стилі Головної секції`,
+          title: `Підбери кольори фону, шрифт заголовка та стиль кнопки`,
+          isDone: status.s1_t4,
+          errorMsg: `Обери фон #556b2f, шрифт Lora, кнопку #8fbc8f та заокруглення 25px.`,
+          hint: `За палітрою підручника: фон <code>.section-main</code> — темно-зелений <code>#556b2f</code>, шрифт заголовка — <code>'Lora'</code>, кнопка — світло-зелена <code>#8fbc8f</code> з <code>border-radius: 25px</code>.`,
+          body: `<div class="field-stack">
+            <div class="field-group">
+              <span class="field-label">Колір фону секції (.section-main)</span>
+              <div class="swatch-grid">
+                <button type="button" class="swatch-btn ${s1.bgColor === `#556b2f` ? `is-selected` : ``}" onclick="setStepField('step1', 'bgColor', '#556b2f')">
+                  <span class="swatch-dot swatch-olive"></span>
+                  <span class="swatch-meta"><span class="swatch-hex">#556b2f</span><span class="swatch-name">Оливковий</span></span>
+                </button>
+                <button type="button" class="swatch-btn ${s1.bgColor === `#8fbc8f` ? `is-selected` : ``}" onclick="setStepField('step1', 'bgColor', '#8fbc8f')">
+                  <span class="swatch-dot swatch-sage"></span>
+                  <span class="swatch-meta"><span class="swatch-hex">#8fbc8f</span><span class="swatch-name">Світло-зелений</span></span>
+                </button>
+                <button type="button" class="swatch-btn ${s1.bgColor === `#2f4f4f` ? `is-selected` : ``}" onclick="setStepField('step1', 'bgColor', '#2f4f4f')">
+                  <span class="swatch-dot swatch-slate"></span>
+                  <span class="swatch-meta"><span class="swatch-hex">#2f4f4f</span><span class="swatch-name">Темно-сірий</span></span>
+                </button>
+              </div>
+            </div>
+            <div class="field-group">
+              <span class="field-label">Шрифт заголовка (font-family)</span>
+              <div class="chip-group">
+                <button type="button" class="choice-chip ${s1.titleFont === `lora` ? `is-selected` : ``}" onclick="setStepField('step1', 'titleFont', 'lora')">'Lora', serif (для заголовків)</button>
+                <button type="button" class="choice-chip ${s1.titleFont === `roboto` ? `is-wrong` : ``}" onclick="setStepField('step1', 'titleFont', 'roboto')">'Roboto', sans-serif</button>
+              </div>
+            </div>
+            <div class="field-group">
+              <span class="field-label">Стиль кнопки (.section-main-button)</span>
+              <div class="chip-group">
+                <button type="button" class="choice-chip ${s1.btnColor === `#8fbc8f` ? `is-selected` : ``}" onclick="setStepField('step1', 'btnColor', '#8fbc8f')">Фон #8fbc8f</button>
+                <button type="button" class="choice-chip ${s1.btnColor === `#2f4f4f` ? `is-wrong` : ``}" onclick="setStepField('step1', 'btnColor', '#2f4f4f')">Фон #2f4f4f</button>
+                <button type="button" class="choice-chip ${s1.btnRounded ? `is-selected` : ``}" onclick="setStepField('step1', 'btnRounded', ${!s1.btnRounded})">border-radius: 25px</button>
+              </div>
+            </div>
+          </div>`
+        });
+      } else if (step === 2) {
+        const s2 = appState.step2;
+        introHtml = `<div class="step-intro-card">
+          <div class="step-intro-top">
+            <h2 class="step-intro-title">Крок 2. Про нашу бібліотеку</h2>
+            <span class="step-tag-badge">&lt;section class="second-section"&gt;</span>
+          </div>
+          <p class="step-intro-desc">Друга секція знайомить відвідувачів з атмосферою бібліотеки та її засновником за допомогою зображення і текстового блоку.</p>
+        </div>`;
+
+        tasksHtml += renderTaskCard({
+          id: `s2_t1`,
+          kicker: `Завдання 2.1 · HTML-секція та фото`,
+          title: `Обери тег секції та додай зображення бібліотеки`,
+          isDone: status.s2_t1,
+          errorMsg: `Обери &lt;section&gt; та натисни «Додати зображення бібліотеки».`,
+          hint: `Для тематичних розділів сторінки використовують тег <code>&lt;section class="second-section"&gt;</code>. Фото з класом <code>second-section-img</code> розташовується ліворуч.`,
+          body: `<div class="field-stack">
+            <div class="chip-group">
+              <button type="button" class="choice-chip ${s2.containerTag === `section` ? `is-selected` : ``}" onclick="setStepField('step2', 'containerTag', 'section')">&lt;section class="second-section"&gt;</button>
+              <button type="button" class="choice-chip ${s2.containerTag === `header` ? `is-wrong` : ``}" onclick="setStepField('step2', 'containerTag', 'header')">&lt;header&gt;</button>
+              <button type="button" class="choice-chip ${s2.containerTag === `aside` ? `is-wrong` : ``}" onclick="setStepField('step2', 'containerTag', 'aside')">&lt;aside&gt;</button>
+            </div>
+            <div class="chip-group">
+              <button type="button" class="choice-chip ${s2.hasLibraryImg ? `is-selected` : ``}" onclick="setStepField('step2', 'hasLibraryImg', ${!s2.hasLibraryImg})">
+                ${s2.hasLibraryImg ? `Зображення бібліотеки додано` : `+ Додати фото бібліотеки (.second-section-img)`}
+              </button>
+            </div>
+          </div>`
+        });
+
+        tasksHtml += renderTaskCard({
+          id: `s2_t2`,
+          kicker: `Завдання 2.2 · Текстовий блок (.second-section-info)`,
+          title: `Заповни підзаголовок, заголовок і привітальний текст`,
+          isDone: status.s2_t2,
+          errorMsg: `Заповни всі 3 текстові поля секції (скористайся кнопками «Зразок» для швидкого заповнення).`,
+          hint: `Тексти з підручника: підзаголовок — <strong>ЛАСКАВО ПРОСИМО ДО КНИЖКОВОГО РАЮ</strong>, заголовок — <strong>Про нашу бібліотеку</strong>, і короткий опис про широкий вибір книг та затишну атмосферу.`,
+          body: `<div class="field-stack">
+            <div class="field-group">
+              <div class="field-label-row">
+                <label class="field-label" for="inp-s2-sub">Підзаголовок (.section-subtitle)</label>
+                <button type="button" class="quick-fill-btn" onclick="setStepField('step2', 'subtitleText', 'ЛАСКАВО ПРОСИМО ДО КНИЖКОВОГО РАЮ')">Зразок</button>
+              </div>
+              <input id="inp-s2-sub" class="field-input" type="text" value="${escapeHtml(s2.subtitleText)}" oninput="updateStepInput('step2', 'subtitleText', this.value)" placeholder="ЛАСКАВО ПРОСИМО ДО КНИЖКОВОГО РАЮ">
+            </div>
+            <div class="field-group">
+              <div class="field-label-row">
+                <label class="field-label" for="inp-s2-title">Заголовок (.section-title)</label>
+                <button type="button" class="quick-fill-btn" onclick="setStepField('step2', 'titleText', 'Про нашу бібліотеку')">Зразок</button>
+              </div>
+              <input id="inp-s2-title" class="field-input" type="text" value="${escapeHtml(s2.titleText)}" oninput="updateStepInput('step2', 'titleText', this.value)" placeholder="Про нашу бібліотеку">
+            </div>
+            <div class="field-group">
+              <div class="field-label-row">
+                <label class="field-label" for="inp-s2-desc">Опис бібліотеки (.second-section-text)</label>
+                <button type="button" class="quick-fill-btn" onclick="setStepField('step2', 'descText', 'Ласкаво просимо до нашої бібліотеки, де ви знайдете широкий вибір книг для будь-якого віку та вподобань. Приходьте та насолоджуйтеся читанням у затишній атмосфері.')">Зразок</button>
+              </div>
+              <textarea id="inp-s2-desc" class="field-textarea" oninput="updateStepInput('step2', 'descText', this.value)" placeholder="Ласкаво просимо до нашої бібліотеки...">${escapeHtml(s2.descText)}</textarea>
+            </div>
+          </div>`
+        });
+
+        tasksHtml += renderTaskCard({
+          id: `s2_t3`,
+          kicker: `Завдання 2.3 · Виділення засновника`,
+          title: `Виділи ім’я «ІВАН ІВАНЕНКО» рядковим тегом усередині абзацу`,
+          isDone: status.s2_t3,
+          errorMsg: `Обери тег &lt;span&gt; та вкажи ім’я «ІВАН ІВАНЕНКО».`,
+          hint: `Щоб розфарбувати частину речення без переносу рядка, у HTML використовують рядковий тег <code>&lt;span class="second-section-name2"&gt;ІВАН ІВАНЕНКО&lt;/span&gt;</code>.`,
+          body: `<div class="field-stack">
+            <div class="chip-group">
+              <button type="button" class="choice-chip ${s2.founderTag === `span` ? `is-selected` : ``}" onclick="setStepField('step2', 'founderTag', 'span')">&lt;span&gt; (рядковий тег)</button>
+              <button type="button" class="choice-chip ${s2.founderTag === `div` ? `is-wrong` : ``}" onclick="setStepField('step2', 'founderTag', 'div')">&lt;div&gt; (блоковий, зламає рядок)</button>
+              <button type="button" class="choice-chip ${s2.founderTag === `h1` ? `is-wrong` : ``}" onclick="setStepField('step2', 'founderTag', 'h1')">&lt;h1&gt; (заголовок)</button>
+            </div>
+            <div class="field-group">
+              <div class="field-label-row">
+                <label class="field-label" for="inp-s2-founder">Ім’я засновника</label>
+                <button type="button" class="quick-fill-btn" onclick="setStepField('step2', 'founderName', 'ІВАН ІВАНЕНКО')">Зразок</button>
+              </div>
+              <input id="inp-s2-founder" class="field-input" type="text" value="${escapeHtml(s2.founderName)}" oninput="updateStepInput('step2', 'founderName', this.value)" placeholder="ІВАН ІВАНЕНКО">
+            </div>
+          </div>`
+        });
+
+        tasksHtml += renderTaskCard({
+          id: `s2_t4`,
+          kicker: `Завдання 2.4 · CSS-оформлення Секції 2`,
+          title: `Додай зелену рамку до фото та фірмові кольори тексту`,
+          isDone: status.s2_t4,
+          errorMsg: `Увімкни рамку 5px solid #556b2f + заокруглення 20px та кольори заголовка.`,
+          hint: `У таблиці стилів для <code>.second-section-img</code> задається <code>border: 5px solid #556b2f; border-radius: 20px;</code>, а для <code>.section-title</code> — колір <code>#556b2f</code>.`,
+          body: `<div class="chip-group">
+            <button type="button" class="choice-chip ${s2.imgFrame ? `is-selected` : ``}" onclick="setStepField('step2', 'imgFrame', ${!s2.imgFrame})">border: 5px solid #556b2f; border-radius: 20px</button>
+            <button type="button" class="choice-chip ${s2.titleStyled ? `is-selected` : ``}" onclick="setStepField('step2', 'titleStyled', ${!s2.titleStyled})">Кольори: #556b2f (заголовок) і #8fbc8f (ім’я)</button>
+          </div>`
+        });
+      } else if (step === 3) {
+        const s3 = appState.step3;
+        introHtml = `<div class="step-intro-card">
+          <div class="step-intro-top">
+            <h2 class="step-intro-title">Крок 3. Каталог рекомендованих книг</h2>
+            <span class="step-tag-badge">&lt;section class="third-section"&gt;</span>
+          </div>
+          <p class="step-intro-desc">Створи сітку з 4 карток рекомендованих книг із обкладинками, авторами та цінами в гривнях.</p>
+        </div>`;
+
+        tasksHtml += renderTaskCard({
+          id: `s3_t1`,
+          kicker: `Завдання 3.1 · Секція та заголовки`,
+          title: `Обери тег &lt;section&gt; та впиши заголовки каталогу`,
+          isDone: status.s3_t1,
+          errorMsg: `Обери &lt;section&gt;, впиши «РЕКОМЕНДОВАНІ КНИГИ» та «Наша колекція».`,
+          hint: `Третя секція починається з <code>&lt;section class="third-section"&gt;</code> та двох заголовків <code>&lt;h3&gt;</code>: «РЕКОМЕНДОВАНІ КНИГИ» і «Наша колекція».`,
+          body: `<div class="field-stack">
+            <div class="chip-group">
+              <button type="button" class="choice-chip ${s3.containerTag === `section` ? `is-selected` : ``}" onclick="setStepField('step3', 'containerTag', 'section')">&lt;section class="third-section"&gt;</button>
+              <button type="button" class="choice-chip ${s3.containerTag === `main` ? `is-wrong` : ``}" onclick="setStepField('step3', 'containerTag', 'main')">&lt;main&gt; (вже використано)</button>
+            </div>
+            <div class="field-group">
+              <div class="field-label-row">
+                <label class="field-label" for="inp-s3-sub">Надзаголовок (.section-subtitle)</label>
+                <button type="button" class="quick-fill-btn" onclick="setStepField('step3', 'subtitleText', 'РЕКОМЕНДОВАНІ КНИГИ')">Зразок</button>
+              </div>
+              <input id="inp-s3-sub" class="field-input" type="text" value="${escapeHtml(s3.subtitleText)}" oninput="updateStepInput('step3', 'subtitleText', this.value)" placeholder="РЕКОМЕНДОВАНІ КНИГИ">
+            </div>
+            <div class="field-group">
+              <div class="field-label-row">
+                <label class="field-label" for="inp-s3-title">Заголовок (.section-title)</label>
+                <button type="button" class="quick-fill-btn" onclick="setStepField('step3', 'titleText', 'Наша колекція')">Зразок</button>
+              </div>
+              <input id="inp-s3-title" class="field-input" type="text" value="${escapeHtml(s3.titleText)}" oninput="updateStepInput('step3', 'titleText', this.value)" placeholder="Наша колекція">
+            </div>
+          </div>`
+        });
+
+        const bookCardsHtml = BOOKS_CATALOG.map(function (book) {
+          const isSel = s3.selectedBooks.indexOf(book.id) !== -1;
+          return `<button type="button" class="book-toggle-card ${isSel ? `is-selected` : ``}" onclick="toggleBookSelection('${book.id}')">
+            <span class="book-toggle-top">
+              <span>${book.title}</span>
+              <span>${isSel ? `✓` : `+`}</span>
+            </span>
+            <span class="book-toggle-meta">${book.author}</span>
+            <span class="book-toggle-price">${book.price}</span>
+          </button>`;
+        }).join(``);
+
+        tasksHtml += renderTaskCard({
+          id: `s3_t2`,
+          kicker: `Завдання 3.2 · Картки книг (.third-section-book)`,
+          title: `Додай усі 4 рекомендовані книги до колекції`,
+          isDone: status.s3_t2,
+          errorMsg: `Додай усі 4 книги: «Маленький принц», «Ромео і Джульєтта», «Дон Кіхот», «Вафельне серце».`,
+          hint: `За завданням у блоці <code>.third-section-books</code> має бути 4 картки <code>.third-section-book</code> із зображенням, назвою <code>&lt;h4&gt;</code>, автором і ціною.`,
+          extraAction: `<button type="button" class="btn btn-ochre btn-sm" onclick="selectAllBooks()">Додати всі 4 книги</button>`,
+          body: `<div class="book-builder-grid">${bookCardsHtml}</div>`
+        });
+
+        tasksHtml += renderTaskCard({
+          id: `s3_t3`,
+          kicker: `Завдання 3.3 · Адаптивний перенос Flexbox`,
+          title: `Як зробити, щоб картки книг переносилися на новий рядок, якщо не поміщаються?`,
+          isDone: status.s3_t3,
+          errorMsg: `Обери flex-wrap: wrap, щоб на вузьких екранах книги охайно переносилися на новий рядок.`,
+          hint: `Властивість <code>flex-wrap: wrap;</code> у класі <code>.third-section-books</code> дозволяє карткам автоматично переходити на наступний рядок.`,
+          body: `<div class="chip-group">
+            <button type="button" class="choice-chip ${s3.wrapMode === `wrap` ? `is-selected` : ``}" onclick="setStepField('step3', 'wrapMode', 'wrap')">flex-wrap: wrap</button>
+            <button type="button" class="choice-chip ${s3.wrapMode === `nowrap` ? `is-wrong` : ``}" onclick="setStepField('step3', 'wrapMode', 'nowrap')">flex-wrap: nowrap</button>
+          </div>`
+        });
+
+        tasksHtml += renderTaskCard({
+          id: `s3_t4`,
+          kicker: `Завдання 3.4 · Палітра каталогу`,
+          title: `Налаштуй світло-сірий фон секції та кольори тексту карток`,
+          isDone: status.s3_t4,
+          errorMsg: `Обери фон #f5f5f5 та застосуй фірмові кольори до назви (#556b2f) і ціни (#8fbc8f).`,
+          hint: `Секція <code>.third-section</code> має фон <code>#f5f5f5</code>, назва книги <code>.book-title</code> — <code>#556b2f</code>, а ціна <code>.book-price</code> — <code>#8fbc8f</code>.`,
+          body: `<div class="field-stack">
+            <div class="swatch-grid">
+              <button type="button" class="swatch-btn ${s3.sectionBg === `#f5f5f5` ? `is-selected` : ``}" onclick="setStepField('step3', 'sectionBg', '#f5f5f5')">
+                <span class="swatch-dot swatch-gray"></span>
+                <span class="swatch-meta"><span class="swatch-hex">#f5f5f5</span><span class="swatch-name">Світло-сірий</span></span>
+              </button>
+              <button type="button" class="swatch-btn ${s3.sectionBg === `#ffffff` ? `is-selected` : ``}" onclick="setStepField('step3', 'sectionBg', '#ffffff')">
+                <span class="swatch-dot swatch-white"></span>
+                <span class="swatch-meta"><span class="swatch-hex">#ffffff</span><span class="swatch-name">Білий</span></span>
+              </button>
+            </div>
+            <div class="chip-group">
+              <button type="button" class="choice-chip ${s3.bookTextStyled ? `is-selected` : ``}" onclick="setStepField('step3', 'bookTextStyled', ${!s3.bookTextStyled})">Назва #556b2f та ціна #8fbc8f</button>
+            </div>
+          </div>`
+        });
+      } else {
+        const s4 = appState.step4;
+        introHtml = `<div class="step-intro-card">
+          <div class="step-intro-top">
+            <h2 class="step-intro-title">Крок 4. Футер і форма підписки</h2>
+            <span class="step-tag-badge">&lt;footer class="footer"&gt;</span>
+          </div>
+          <p class="step-intro-desc">Завершальна секція з контактами бібліотеки та формою підписки на новини, яку можна одразу протестувати у вікні результату!</p>
+        </div>`;
+
+        tasksHtml += renderTaskCard({
+          id: `s4_t1`,
+          kicker: `Завдання 4.1 · Тег підвалу та заголовки`,
+          title: `Обери тег &lt;footer&gt; та впиши заголовки спільноти`,
+          isDone: status.s4_t1,
+          errorMsg: `Обери &lt;footer&gt;, введи «КНИЖКОВИЙ РАЙ» та «Приєднуйтесь до нашої спільноти».`,
+          hint: `Нижня частина сторінки позначається тегом <code>&lt;footer class="footer"&gt;</code>. Заголовок має додатковий клас <code>footer-title</code> для білого тексту.`,
+          body: `<div class="field-stack">
+            <div class="chip-group">
+              <button type="button" class="choice-chip ${s4.containerTag === `footer` ? `is-selected` : ``}" onclick="setStepField('step4', 'containerTag', 'footer')">&lt;footer class="footer"&gt;</button>
+              <button type="button" class="choice-chip ${s4.containerTag === `main` ? `is-wrong` : ``}" onclick="setStepField('step4', 'containerTag', 'main')">&lt;main&gt;</button>
+            </div>
+            <div class="field-group">
+              <div class="field-label-row">
+                <label class="field-label" for="inp-s4-sub">Надзаголовок (.section-subtitle)</label>
+                <button type="button" class="quick-fill-btn" onclick="setStepField('step4', 'subtitleText', 'КНИЖКОВИЙ РАЙ')">Зразок</button>
+              </div>
+              <input id="inp-s4-sub" class="field-input" type="text" value="${escapeHtml(s4.subtitleText)}" oninput="updateStepInput('step4', 'subtitleText', this.value)" placeholder="КНИЖКОВИЙ РАЙ">
+            </div>
+            <div class="field-group">
+              <div class="field-label-row">
+                <label class="field-label" for="inp-s4-title">Заголовок (.footer-title)</label>
+                <button type="button" class="quick-fill-btn" onclick="setStepField('step4', 'titleText', 'Приєднуйтесь до нашої спільноти')">Зразок</button>
+              </div>
+              <input id="inp-s4-title" class="field-input" type="text" value="${escapeHtml(s4.titleText)}" oninput="updateStepInput('step4', 'titleText', this.value)" placeholder="Приєднуйтесь до нашої спільноти">
+            </div>
+          </div>`
+        });
+
+        tasksHtml += renderTaskCard({
+          id: `s4_t2`,
+          kicker: `Завдання 4.2 · Текст запрошення і телефон`,
+          title: `Додай текст розсилки та контактний номер бібліотеки`,
+          isDone: status.s4_t2,
+          errorMsg: `Заповни текст запрошення на розсилку та контактний телефон (+380) 123-456-789.`,
+          hint: `Перше речення огортається в <code>&lt;span class="footer-text-main"&gt;</code>, далі ставиться перенесення рядка <code>&lt;br&gt;</code> і телефон <strong>(+380) 123-456-789</strong>.`,
+          body: `<div class="field-stack">
+            <div class="field-group">
+              <div class="field-label-row">
+                <label class="field-label" for="inp-s4-invite">Текст розсилки (.footer-text-main)</label>
+                <button type="button" class="quick-fill-btn" onclick="setStepField('step4', 'inviteText', 'Підпишіться на нашу розсилку, щоб отримувати останні новини про новинки, ексклюзивні пропозиції та багато іншого.')">Зразок</button>
+              </div>
+              <textarea id="inp-s4-invite" class="field-textarea" oninput="updateStepInput('step4', 'inviteText', this.value)" placeholder="Підпишіться на нашу розсилку...">${escapeHtml(s4.inviteText)}</textarea>
+            </div>
+            <div class="field-group">
+              <div class="field-label-row">
+                <label class="field-label" for="inp-s4-phone">Контактна інформація</label>
+                <button type="button" class="quick-fill-btn" onclick="setStepField('step4', 'phoneText', 'Для запитів, будь ласка, зв’яжіться з нами за номером (+380) 123-456-789')">Зразок</button>
+              </div>
+              <input id="inp-s4-phone" class="field-input" type="text" value="${escapeHtml(s4.phoneText)}" oninput="updateStepInput('step4', 'phoneText', this.value)" placeholder="(+380) 123-456-789">
+            </div>
+          </div>`
+        });
+
+        tasksHtml += renderTaskCard({
+          id: `s4_t3`,
+          kicker: `Завдання 4.3 · Поля форми та типи input`,
+          title: `Підбери правильні типи для полів Ім’я, Пошта і Телефон та напис кнопки`,
+          isDone: status.s4_t3,
+          errorMsg: `Обери type="text" для імені, type="email" для пошти, type="tel" для телефону та вкажи текст кнопки «Підписатися».`,
+          hint: `У HTML5 форма перевіряє дані за атрибутом <code>type</code>: ім’я — <code>text</code>, електронна пошта — <code>email</code>, телефон — <code>tel</code>.`,
+          body: `<div class="field-stack">
+            <div class="field-group">
+              <span class="field-label">1. Поле «Ім’я»</span>
+              <div class="chip-group">
+                <button type="button" class="choice-chip ${s4.inputNameType === `text` ? `is-selected` : ``}" onclick="setStepField('step4', 'inputNameType', 'text')">type="text"</button>
+                <button type="button" class="choice-chip ${s4.inputNameType === `checkbox` ? `is-wrong` : ``}" onclick="setStepField('step4', 'inputNameType', 'checkbox')">type="checkbox"</button>
+              </div>
+            </div>
+            <div class="field-group">
+              <span class="field-label">2. Поле «Електронна пошта»</span>
+              <div class="chip-group">
+                <button type="button" class="choice-chip ${s4.inputEmailType === `email` ? `is-selected` : ``}" onclick="setStepField('step4', 'inputEmailType', 'email')">type="email"</button>
+                <button type="button" class="choice-chip ${s4.inputEmailType === `number` ? `is-wrong` : ``}" onclick="setStepField('step4', 'inputEmailType', 'number')">type="number"</button>
+              </div>
+            </div>
+            <div class="field-group">
+              <span class="field-label">3. Поле «Телефон»</span>
+              <div class="chip-group">
+                <button type="button" class="choice-chip ${s4.inputPhoneType === `tel` ? `is-selected` : ``}" onclick="setStepField('step4', 'inputPhoneType', 'tel')">type="tel"</button>
+                <button type="button" class="choice-chip ${s4.inputPhoneType === `date` ? `is-wrong` : ``}" onclick="setStepField('step4', 'inputPhoneType', 'date')">type="date"</button>
+              </div>
+            </div>
+            <div class="field-group">
+              <div class="field-label-row">
+                <label class="field-label" for="inp-s4-btn">Текст кнопки форми (.footer-button)</label>
+                <button type="button" class="quick-fill-btn" onclick="setStepField('step4', 'btnText', 'Підписатися')">Зразок</button>
+              </div>
+              <input id="inp-s4-btn" class="field-input" type="text" value="${escapeHtml(s4.btnText)}" oninput="updateStepInput('step4', 'btnText', this.value)" placeholder="Підписатися">
+            </div>
+          </div>`
+        });
+
+        tasksHtml += renderTaskCard({
+          id: `s4_t4`,
+          kicker: `Завдання 4.4 · Колір фону Футера`,
+          title: `Обери темно-сіро-зелений фон для класу .footer`,
+          isDone: status.s4_t4,
+          errorMsg: `Обери колір #2f4f4f для фону підвалу.`,
+          hint: `За інструкцією: «Для класу footer встановіть колір фону <code>#2f4f4f</code>, внутрішні відступи зверху і знизу по 100px».`,
+          body: `<div class="swatch-grid">
+            <button type="button" class="swatch-btn ${s4.footerBg === `#2f4f4f` ? `is-selected` : ``}" onclick="setStepField('step4', 'footerBg', '#2f4f4f')">
+              <span class="swatch-dot swatch-slate"></span>
+              <span class="swatch-meta"><span class="swatch-hex">#2f4f4f</span><span class="swatch-name">Аспідно-сірий</span></span>
+            </button>
+            <button type="button" class="swatch-btn ${s4.footerBg === `#556b2f` ? `is-selected` : ``}" onclick="setStepField('step4', 'footerBg', '#556b2f')">
+              <span class="swatch-dot swatch-olive"></span>
+              <span class="swatch-meta"><span class="swatch-hex">#556b2f</span><span class="swatch-name">Оливковий</span></span>
+            </button>
+            <button type="button" class="swatch-btn ${s4.footerBg === `#f5f5f5` ? `is-selected` : ``}" onclick="setStepField('step4', 'footerBg', '#f5f5f5')">
+              <span class="swatch-dot swatch-gray"></span>
+              <span class="swatch-meta"><span class="swatch-hex">#f5f5f5</span><span class="swatch-name">Світло-сірий</span></span>
+            </button>
+          </div>`
+        });
+      }
+
+      const stepCheckBanner = checked
+        ? `<div class="feedback-inline is-open ${comp.allDone ? `is-ok` : `is-err`}">
+            ${comp.allDone
+              ? `Чудово! Усі 4 завдання Кроку ${step} виконано бездоганно.`
+              : `Перевірено: виконано ${comp.done} із 4 завдань. Зверни увагу на підсвічені картки вище.`}
+          </div>`
+        : ``;
+
+      const actionsBar = `<div class="step-actions-bar">
+        <div class="step-actions-group">
+          <button type="button" class="btn btn-primary" onclick="checkCurrentStep(${step})">Перевірити крок (${comp.done}/4)</button>
+          <button type="button" class="btn btn-ochre" onclick="autofillStep(${step})">Застосувати зразок</button>
+        </div>
+        <div class="step-actions-group">
+          ${step > 1 ? `<button type="button" class="btn btn-secondary" onclick="goToStep(${step - 1})">Назад</button>` : ``}
+          ${step < 4 ? `<button type="button" class="btn btn-secondary" onclick="goToStep(${step + 1})">Далі: Крок ${step + 1}</button>` : ``}
+        </div>
+      </div>`;
+
+      const codeInspector = `<div class="code-panel">
+        <div class="code-panel-header">
+          <div class="code-tabs">
+            <button type="button" class="code-tab-btn ${appState.codeTab === `html` ? `is-active` : ``}" onclick="setCodeTab('html')">index.html (Крок ${step})</button>
+            <button type="button" class="code-tab-btn ${appState.codeTab === `css` ? `is-active` : ``}" onclick="setCodeTab('css')">style.css (Крок ${step})</button>
+          </div>
+          <span class="task-label">Живий код секції</span>
+        </div>
+        <pre class="code-pre" id="step-code-pre"></pre>
+      </div>`;
+
+      container.innerHTML = introHtml + `<div class="task-list">${tasksHtml}</div>` + stepCheckBanner + actionsBar + codeInspector;
+      renderStepCodeOnly();
+    }
+
+    /* Live Preview Rendering */
+    function handlePreviewSubscribe(event) {
+      event.preventDefault();
+      const nameInput = document.getElementById(`pv-sub-name`);
+      const emailInput = document.getElementById(`pv-sub-email`);
+      const toast = document.getElementById(`pv-form-toast`);
+      if (!toast) return;
+      const userName = nameInput && nameInput.value.trim() ? nameInput.value.trim() : `читачу`;
+      const userEmail = emailInput && emailInput.value.trim() ? emailInput.value.trim() : ``;
+      if (!userEmail || userEmail.indexOf(`@`) === -1) {
+        toast.textContent = `Введи коректну електронну пошту з символом @, щоб протестувати форму.`;
+      } else {
+        toast.textContent = `Дякуємо, ${userName}! Підписку на новини «Книжкового Раю» для ${userEmail} успішно протестовано.`;
+      }
+      toast.classList.add(`is-open`);
+    }
+
+    function renderPreview() {
+      const site = document.getElementById(`pv-site`);
+      if (!site) return;
+
+      const cur = appState.currentStep;
+      const s1 = appState.step1;
+      const s2 = appState.step2;
+      const s3 = appState.step3;
+      const s4 = appState.step4;
+
+      /* Section 1 HTML */
+      const s1Started = s1.containerTag || s1.hasLogo || s1.titleText || s1.subtitleText || s1.buttonText || s1.bgColor;
+      let bgClass1 = `bg-default`;
+      if (s1.bgColor === `#556b2f`) bgClass1 = `bg-olive`;
+      else if (s1.bgColor === `#8fbc8f`) bgClass1 = `bg-sage`;
+      else if (s1.bgColor === `#2f4f4f`) bgClass1 = `bg-slate`;
+
+      const fontClass1 = s1.titleFont === `lora` ? `font-lora` : `font-roboto`;
+      let btnBg1 = `btn-sage`;
+      if (s1.btnColor === `#2f4f4f`) btnBg1 = `btn-slate`;
+      else if (!s1.btnColor) btnBg1 = `btn-olive`;
+
+      const sec1Html = s1Started
+        ? `<div class="pv-main ${bgClass1}">
+            ${s1.hasLogo ? getLogoSvg() : `<div class="pv-wireframe-badge">Місце для логотипу</div>`}
+            <h1 class="pv-main-title ${fontClass1}">${escapeHtml(s1.titleText || `Заголовок h1...`)}</h1>
+            <h2 class="pv-main-subtitle">${escapeHtml(s1.subtitleText || `Підзаголовок h2...`)}</h2>
+            <button type="button" class="pv-main-button ${btnBg1} ${s1.btnRounded ? `radius-25` : `radius-0`}">${escapeHtml(s1.buttonText || `Кнопка...`)}</button>
+          </div>`
+        : `<div class="pv-wireframe">
+            <span class="pv-wireframe-badge">Секція 1 · .section-main</span>
+            <strong>Головний екран бібліотеки</strong>
+            <span>Обери тег &lt;main&gt;, логотип і фон #556b2f у конструкторі ліворуч</span>
+          </div>`;
+
+      /* Section 2 HTML */
+      const s2Started = s2.containerTag || s2.hasLibraryImg || s2.subtitleText || s2.titleText || s2.descText || s2.founderName;
+      const sec2Html = s2Started
+        ? `<div class="pv-second">
+            ${s2.hasLibraryImg ? getLibrarySvg() : `<div class="pv-wireframe-badge">Місце для фото бібліотеки</div>`}
+            <div class="pv-second-info">
+              <h3 class="pv-section-subtitle">${escapeHtml(s2.subtitleText || `ПІДЗАГОЛОВОК...`)}</h3>
+              <h3 class="pv-section-title ${s2.titleStyled ? `` : `is-default-ink`}">${escapeHtml(s2.titleText || `Заголовок про бібліотеку...`)}</h3>
+              <p class="pv-second-text">${escapeHtml(s2.descText || `Додай опис бібліотеки у Кроці 2...`)}</p>
+              <p class="pv-second-name"><span class="${s2.founderTag === `span` ? `pv-second-name2` : ``}">${escapeHtml(s2.founderName || `Ім’я засновника`)}</span> - Засновник Книжкового Раю</p>
+            </div>
+          </div>`
+        : `<div class="pv-wireframe">
+            <span class="pv-wireframe-badge">Секція 2 · .second-section</span>
+            <strong>Про нашу бібліотеку</strong>
+            <span>Перейди до Кроку 2, щоб додати фото бібліотеки та історію засновника</span>
+          </div>`;
+
+      /* Section 3 HTML */
+      const s3Started = s3.containerTag || s3.subtitleText || s3.titleText || s3.selectedBooks.length > 0 || s3.sectionBg;
+      const chosenBooks = BOOKS_CATALOG.filter(function (b) { return s3.selectedBooks.indexOf(b.id) !== -1; });
+      const booksHtml = chosenBooks.length
+        ? chosenBooks.map(function (b) {
+            return `<div class="pv-book">
+              ${getBookCoverSvg(b)}
+              <h4 class="pv-book-title ${s3.bookTextStyled ? `` : `is-plain`}">${escapeHtml(b.title)}</h4>
+              <p class="pv-book-author">${escapeHtml(b.author)}</p>
+              <p class="pv-book-price ${s3.bookTextStyled ? `` : `is-plain`}">${escapeHtml(b.price)}</p>
+            </div>`;
+          }).join(``)
+        : `<span class="pv-wireframe-badge">Додай книги у Завданні 3.2</span>`;
+
+      const sec3Html = s3Started
+        ? `<div class="pv-third ${s3.sectionBg === `#f5f5f5` ? `bg-section-gray` : `bg-white`}">
+            <h3 class="pv-section-subtitle">${escapeHtml(s3.subtitleText || `РЕКОМЕНДОВАНІ КНИГИ`)}</h3>
+            <h3 class="pv-section-title">${escapeHtml(s3.titleText || `Наша колекція`)}</h3>
+            <div class="pv-books ${s3.wrapMode === `nowrap` ? `is-nowrap` : `is-wrap`}">
+              ${booksHtml}
+            </div>
+          </div>`
+        : `<div class="pv-wireframe">
+            <span class="pv-wireframe-badge">Секція 3 · .third-section</span>
+            <strong>Колекція рекомендованих книг</strong>
+            <span>Перейди до Кроку 3, щоб наповнити полицю 4 книгами</span>
+          </div>`;
+
+      /* Section 4 HTML */
+      const s4Started = s4.containerTag || s4.subtitleText || s4.titleText || s4.inviteText || s4.phoneText || s4.footerBg || s4.btnText;
+      let bgClass4 = `bg-gray`;
+      if (s4.footerBg === `#2f4f4f`) bgClass4 = `bg-slate`;
+      else if (s4.footerBg === `#556b2f`) bgClass4 = `bg-olive`;
+
+      const sec4Html = s4Started
+        ? `<div class="pv-footer ${bgClass4}">
+            <h3 class="pv-section-subtitle">${escapeHtml(s4.subtitleText || `КНИЖКОВИЙ РАЙ`)}</h3>
+            <h3 class="pv-section-title pv-footer-title">${escapeHtml(s4.titleText || `Приєднуйтесь до нашої спільноти`)}</h3>
+            <p class="pv-footer-text"><span class="pv-footer-text-main">${escapeHtml(s4.inviteText || `Додай текст розсилки...`)}</span><br>${escapeHtml(s4.phoneText || `(+380) 123-456-789`)}</p>
+            <form class="pv-footer-form" onsubmit="handlePreviewSubscribe(event)">
+              <label class="pv-form-title" for="pv-sub-name">Ім’я (${s4.inputNameType || `text`})</label>
+              <input id="pv-sub-name" class="pv-form-input" type="${s4.inputNameType === `checkbox` ? `text` : (s4.inputNameType || `text`)}">
+              <label class="pv-form-title" for="pv-sub-email">Електронна пошта (${s4.inputEmailType || `email`})</label>
+              <input id="pv-sub-email" class="pv-form-input" type="${s4.inputEmailType === `number` ? `text` : (s4.inputEmailType || `email`)}">
+              <label class="pv-form-title" for="pv-sub-phone">Телефон (${s4.inputPhoneType || `tel`})</label>
+              <input id="pv-sub-phone" class="pv-form-input" type="${s4.inputPhoneType === `date` ? `text` : (s4.inputPhoneType || `tel`)}">
+              <button type="submit" class="pv-footer-button">${escapeHtml(s4.btnText || `Підписатися`)}</button>
+              <div class="pv-form-toast" id="pv-form-toast"></div>
+            </form>
+          </div>`
+        : `<div class="pv-wireframe">
+            <span class="pv-wireframe-badge">Секція 4 · .footer</span>
+            <strong>Футер і форма підписки</strong>
+            <span>Перейди до Кроку 4, щоб створити форму підписки та контакти</span>
+          </div>`;
+
+      site.innerHTML = `
+        <div class="pv-section-slot ${cur === 1 ? `is-focused-step` : ``}" onclick="goToStepFromPreview(event, 1)">${sec1Html}</div>
+        <div class="pv-section-slot ${cur === 2 ? `is-focused-step` : ``}" onclick="goToStepFromPreview(event, 2)">${sec2Html}</div>
+        <div class="pv-section-slot ${cur === 3 ? `is-focused-step` : ``}" onclick="goToStepFromPreview(event, 3)">${sec3Html}</div>
+        <div class="pv-section-slot ${cur === 4 ? `is-focused-step` : ``}" onclick="goToStepFromPreview(event, 4)">${sec4Html}</div>
+      `;
+    }
+
+    function renderAll() {
+      updateHeaderProgress();
+      setMobileView(appState.mobileView);
+      setPreviewDevice(appState.previewDevice);
+      renderBuilderPane();
+      renderPreview();
+    }
+
+    async function initApp() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved) {
+            appState = deepMergeDefaults(saved);
+          }
+        }
+      } catch (e) {
+        appState = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      }
+
+      renderAll();
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener(`DOMContentLoaded`, initApp);
+  </script>
+</body>
+</html>
